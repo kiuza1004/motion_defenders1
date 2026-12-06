@@ -622,6 +622,42 @@
       transition: width 0.1s linear;
     }
 
+    /* Performance Monitor Overlay (Top-Left Corner) */
+    #perfBadge {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      background: rgba(6, 10, 22, 0.8);
+      border: 1px solid rgba(92, 225, 255, 0.38);
+      border-radius: 9px;
+      padding: 4px 8px;
+      font-size: 11px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: #a5f3fc;
+      pointer-events: none;
+      z-index: 22;
+      backdrop-filter: blur(4px);
+    }
+
+    /* Lane Lock / Hand-Y Aim Toggle Button */
+    .lane-lock-btn {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 9px;
+      background: rgba(78, 242, 161, 0.16);
+      border: 1px solid rgba(78, 242, 161, 0.55);
+      color: #a7f3d0;
+      white-space: nowrap;
+    }
+
+    .lane-lock-btn.hand-auto {
+      background: rgba(92, 225, 255, 0.18);
+      border-color: rgba(92, 225, 255, 0.55);
+      color: #bae6fd;
+    }
+
     /* In-game Mini Camera PIP */
     #camPip {
       position: absolute;
@@ -904,10 +940,10 @@
   <section id="menuScreen" class="screen">
     <div class="menu-card">
       <div class="title-wrap">
-        <span class="brand-badge">⚡ AI Gesture &amp; Face Vision Defense</span>
+        <span class="brand-badge">⚡ GPU Gesture Vision Defense</span>
         <h1 class="game-title">MOTION DEFENDERS</h1>
         <p class="game-subtitle">
-          한 손 제스처와 고개 기울기로 마법을 시전해<br />
+          한 손 제스처와 손 높이(상·중·하) 또는 터치로 마법을 시전해<br />
           해골 악당 군단으로부터 마법 성채를 수호하세요!
         </p>
       </div>
@@ -966,7 +1002,7 @@
       </div>
 
       <p class="pc-hint">
-        고개 기울기 또는 전장 라인 터치로 상·중·하 라인 조준 변경<br />
+        전장 라인 터치(지정 위치 고정) 또는 손 높이(상·중·하)로 조준 라인 변경<br />
         PC 단축키: <b>1~5</b> 마법 시전 · <b>W/S</b>(또는 ↑/↓) 라인 이동 · <b>Space</b> 일시정지
       </p>
     </div>
@@ -993,18 +1029,15 @@
               <strong id="calGestureText">대기 중 (0%)</strong>
             </div>
             <div class="cal-metric" style="text-align:right">
-              고개 각도
-              <strong id="calAngleText">0.0°</strong>
+              손 Y 위치 · AI 속도
+              <strong id="calHandYText">중앙 (50%) · --ms</strong>
             </div>
           </div>
 
           <div class="cal-tilt-bar">
             <div class="tilt-row">
-              <span id="calTiltLabel">고개 좌/우 기울기로 조준 라인 테스트</span>
-              <div style="display:flex; gap:4px;">
-                <button id="btnToggleAxis" class="cal-axis-btn">축: 좌/우 기울기</button>
-                <button id="btnResetNeutral" class="cal-axis-btn">기준점 리셋</button>
-              </div>
+              <span id="calTiltLabel">손을 화면 위·중간·아래로 움직여 조준 라인 테스트</span>
+              <span id="calDelegateBadge" class="cal-axis-btn">GPU · 60ms</span>
             </div>
             <div class="tilt-lanes">
               <div class="tilt-lane-pill" data-cal-lane="0">⬆️ 상단 라인</div>
@@ -1097,6 +1130,7 @@
           <button class="hud-mode-btn" data-mode="motion">모션전용</button>
           <button class="hud-mode-btn" data-mode="button">버튼전용</button>
         </div>
+        <button id="btnLaneLockToggle" class="lane-lock-btn" title="터치 위치 고정 / 손 높이 자동 조준 전환">🔒 위치고정</button>
         <button id="btnSoundToggle" class="icon-btn" title="효과음 켜기/끄기">🔊</button>
         <button id="btnPauseToggle" class="icon-btn" title="일시정지">⏸️</button>
       </div>
@@ -1104,6 +1138,8 @@
 
     <div class="stage-wrap" id="stageWrap">
       <canvas id="gameCanvas"></canvas>
+
+      <div id="perfBadge">FPS -- · AI OFF</div>
 
       <div id="bossBarWrap" class="hidden">
         <div class="boss-title">
@@ -1120,7 +1156,7 @@
         </div>
         <div class="pip-footer">
           <span id="pipGestureLabel">대기</span>
-          <span id="pipAngleLabel">0°</span>
+          <span id="pipHandYLabel">Y:--</span>
         </div>
       </div>
 
@@ -1191,7 +1227,6 @@
      * ===================================================================== */
     const MEDIAPIPE_BASE = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
     const GESTURE_MODEL_URL = 'https://storage.googleapis.com/mediapipe-models/gesture_recognizer/gesture_recognizer/float16/1/gesture_recognizer.task';
-    const FACE_MODEL_URL = 'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task';
 
     const GESTURE_TO_SPELL = {
       Pointing_Up: 'lightning',
@@ -1678,44 +1713,44 @@
     }
 
     /* =====================================================================
-     * 3. MEDIAPIPE VISION ENGINE (18fps Throttled Inference)
+     * 3. MEDIAPIPE VISION ENGINE (GestureRecognizer-Only, GPU, 60ms Throttle)
      * ===================================================================== */
     class VisionEngine {
       constructor() {
         this.gestureRecognizer = null;
-        this.faceLandmarker = null;
         this.stream = null;
         this.videoEl = null;
         this.isLoaded = false;
         this.isLoading = false;
         this.isRunning = false;
-        this.intervalId = null;
+        this.timerId = null;
         this.lastVideoTime = -1;
+        this.throttleMs = 60;
+        this.activeDelegate = 'GPU';
+        this.lastInferenceMs = 0;
+        this.smoothInferenceMs = 0;
 
-        // Head tracking state
-        this.axisMode = 'roll'; // 'roll' (left/right tilt) or 'pitch' (up/down)
-        this.neutralRoll = 0;
-        this.neutralPitch = 0;
-        this.rawRoll = 0;
-        this.rawPitch = 0;
-        this.smoothAngle = 0;
+        // Hand-Y 3-lane tracking state (0=top, 1=mid, 2=bot)
+        this.smoothHandY = 0.5;
         this.detectedLane = 1;
 
-        // Gesture debounce (3 consecutive frames)
+        // Gesture debounce (2 consecutive frames for snappier response)
         this.holdGesture = 'None';
         this.holdFrames = 0;
-        this.requiredFrames = 3;
-        this.minConfidence = 0.52;
+        this.requiredFrames = 2;
+        this.minConfidence = 0.5;
 
         // Latest detection payload
         this.latest = {
           gesture: 'None',
           confidence: 0,
-          angle: 0,
+          handY: 0.5,
           lane: 1,
           holdFrames: 0,
           handLandmarks: null,
-          faceDetected: false
+          handDetected: false,
+          inferenceMs: 0,
+          delegate: 'GPU'
         };
 
         this.onFrame = null;
@@ -1730,46 +1765,38 @@
           return this.isLoaded;
         }
         this.isLoading = true;
-        this._emitStatus('MediaPipe AI 모델 로딩 중...');
+        this._emitStatus('Gesture AI 로딩 중 (GPU)...');
 
         try {
           const visionMod = await import(`${MEDIAPIPE_BASE}/vision_bundle.mjs`);
-          const { FilesetResolver, GestureRecognizer, FaceLandmarker } = visionMod;
+          const { FilesetResolver, GestureRecognizer } = visionMod;
           const wasmFileset = await FilesetResolver.forVisionTasks(`${MEDIAPIPE_BASE}/wasm`);
 
-          const createWithDelegate = async (delegate) => {
-            const [gRec, fLand] = await Promise.all([
-              GestureRecognizer.createFromOptions(wasmFileset, {
-                baseOptions: { modelAssetPath: GESTURE_MODEL_URL, delegate },
-                runningMode: 'VIDEO',
-                numHands: 1,
-                minHandDetectionConfidence: 0.45,
-                minHandPresenceConfidence: 0.45,
-                minTrackingConfidence: 0.45
-              }),
-              FaceLandmarker.createFromOptions(wasmFileset, {
-                baseOptions: { modelAssetPath: FACE_MODEL_URL, delegate },
-                runningMode: 'VIDEO',
-                numFaces: 1,
-                outputFaceBlendshapes: false,
-                outputFacialTransformationMatrixes: false
-              })
-            ]);
-            return { gRec, fLand };
+          const createRecognizer = async (delegate) => {
+            return GestureRecognizer.createFromOptions(wasmFileset, {
+              baseOptions: {
+                modelAssetPath: GESTURE_MODEL_URL,
+                delegate
+              },
+              runningMode: 'VIDEO',
+              numHands: 1,
+              minHandDetectionConfidence: 0.45,
+              minHandPresenceConfidence: 0.45,
+              minTrackingConfidence: 0.45
+            });
           };
 
-          let created;
           try {
-            created = await createWithDelegate('GPU');
+            this.gestureRecognizer = await createRecognizer('GPU');
+            this.activeDelegate = 'GPU';
           } catch (gpuErr) {
-            console.warn('GPU delegate fallback to CPU:', gpuErr);
-            created = await createWithDelegate('CPU');
+            console.warn('GPU delegate unavailable, falling back to CPU:', gpuErr);
+            this.gestureRecognizer = await createRecognizer('CPU');
+            this.activeDelegate = 'CPU';
           }
 
-          this.gestureRecognizer = created.gRec;
-          this.faceLandmarker = created.fLand;
           this.isLoaded = true;
-          this._emitStatus('AI 비전 준비 완료');
+          this._emitStatus(`AI 비전 준비 완료 (${this.activeDelegate})`);
           return true;
         } catch (err) {
           console.error('MediaPipe load error:', err);
@@ -1787,15 +1814,27 @@
         }
         try {
           if (!this.stream) {
-            this.stream = await navigator.mediaDevices.getUserMedia({
-              video: {
-                facingMode: 'user',
-                width: { ideal: 320 },
-                height: { ideal: 240 },
-                frameRate: { ideal: 24, max: 30 }
-              },
-              audio: false
-            });
+            try {
+              this.stream = await navigator.mediaDevices.getUserMedia({
+                video: {
+                  facingMode: 'user',
+                  width: { ideal: 320, max: 320 },
+                  height: { ideal: 240, max: 240 },
+                  frameRate: { ideal: 24, max: 24 }
+                },
+                audio: false
+              });
+            } catch (constraintErr) {
+              this.stream = await navigator.mediaDevices.getUserMedia({
+                video: {
+                  facingMode: 'user',
+                  width: 320,
+                  height: 240,
+                  frameRate: 24
+                },
+                audio: false
+              });
+            }
           }
           this.attachVideo(videoEl);
           return true;
@@ -1827,21 +1866,25 @@
         this.stopInferenceOnly();
         this.isRunning = true;
         this.lastVideoTime = -1;
-        this._emitStatus('실시간 인식 중 (18fps)');
-
-        // Throttle AI inference to ~18fps (55ms interval) to avoid mobile overheating
-        this.intervalId = window.setInterval(() => this._step(), 55);
+        this._emitStatus(`인식 중 · ${this.activeDelegate} · 60ms`);
+        this._scheduleNext(0);
         return true;
+      }
+
+      _scheduleNext(delayMs) {
+        if (!this.isRunning) return;
+        this.timerId = window.setTimeout(() => this._step(), delayMs);
       }
 
       stopInferenceOnly() {
         this.isRunning = false;
-        if (this.intervalId) {
-          clearInterval(this.intervalId);
-          this.intervalId = null;
+        if (this.timerId) {
+          clearTimeout(this.timerId);
+          this.timerId = null;
         }
         this.holdGesture = 'None';
         this.holdFrames = 0;
+        this.lastInferenceMs = 0;
       }
 
       stopAll() {
@@ -1857,35 +1900,30 @@
         this._emitStatus('카메라 꺼짐');
       }
 
-      resetNeutral() {
-        this.neutralRoll = this.rawRoll;
-        this.neutralPitch = this.rawPitch;
-      }
-
-      toggleAxisMode() {
-        this.axisMode = this.axisMode === 'roll' ? 'pitch' : 'roll';
-        this.resetNeutral();
-        return this.axisMode;
-      }
-
       _emitStatus(msg) {
         if (this.onStatus) this.onStatus(msg);
       }
 
       _step() {
-        if (!this.isRunning || !this.videoEl || !this.isLoaded) return;
-        if (this.videoEl.readyState < 2) return;
-        if (this.videoEl.currentTime === this.lastVideoTime) return;
+        if (!this.isRunning) return;
+        if (!this.videoEl || !this.isLoaded || this.videoEl.readyState < 2) {
+          this._scheduleNext(this.throttleMs);
+          return;
+        }
+        if (this.videoEl.currentTime === this.lastVideoTime) {
+          this._scheduleNext(20);
+          return;
+        }
         this.lastVideoTime = this.videoEl.currentTime;
 
-        const ts = performance.now();
+        const t0 = performance.now();
         let gestureName = 'None';
         let confidence = 0;
         let handLandmarks = null;
-        let faceDetected = false;
+        let handDetected = false;
 
         try {
-          const gRes = this.gestureRecognizer.recognizeForVideo(this.videoEl, ts);
+          const gRes = this.gestureRecognizer.recognizeForVideo(this.videoEl, t0);
           if (gRes && gRes.gestures && gRes.gestures.length > 0 && gRes.gestures[0].length > 0) {
             const top = gRes.gestures[0][0];
             if (GESTURE_TO_SPELL[top.categoryName] && top.score >= this.minConfidence) {
@@ -1895,57 +1933,33 @@
           }
           if (gRes && gRes.landmarks && gRes.landmarks.length > 0) {
             handLandmarks = gRes.landmarks[0];
-          }
-        } catch (e) {
-          // Safe guard against transient video timestamp issues
-        }
+            handDetected = true;
 
-        try {
-          const fRes = this.faceLandmarker.detectForVideo(this.videoEl, ts);
-          if (fRes && fRes.faceLandmarks && fRes.faceLandmarks.length > 0) {
-            faceDetected = true;
-            const lm = fRes.faceLandmarks[0];
-            const rightEyeOuter = lm[33];
-            const leftEyeOuter = lm[263];
-            const noseTip = lm[1];
-            const chin = lm[152];
+            // Use palm center (middle MCP #9 + wrist #0) for stable Y position
+            const palmY = handLandmarks[9].y * 0.7 + handLandmarks[0].y * 0.3;
+            this.smoothHandY = this.smoothHandY * 0.55 + palmY * 0.45;
 
-            // Negative sign maps user's left head tilt (mirrored left) to negative degrees
-            const rollDeg = -Math.atan2(
-              leftEyeOuter.y - rightEyeOuter.y,
-              leftEyeOuter.x - rightEyeOuter.x
-            ) * (180 / Math.PI);
-            this.rawRoll = rollDeg;
-
-            const eyeMidY = (rightEyeOuter.y + leftEyeOuter.y) * 0.5;
-            const faceH = Math.max(0.05, chin.y - eyeMidY);
-            const noseRatio = (noseTip.y - eyeMidY) / faceH; // ~0.42 neutral
-            const pitchDeg = (noseRatio - 0.42) * 90; // negative=up, positive=down
-            this.rawPitch = pitchDeg;
-
-            const targetAngle = this.axisMode === 'roll'
-              ? (this.rawRoll - this.neutralRoll)
-              : (this.rawPitch - this.neutralPitch);
-
-            this.smoothAngle = this.smoothAngle * 0.65 + targetAngle * 0.35;
-
-            // Hysteresis for stable 3-lane switching
-            const enterTh = this.axisMode === 'roll' ? 8.5 : 6.0;
-            const exitTh = this.axisMode === 'roll' ? 5.8 : 4.0;
+            // Hysteresis 3-zone mapping: Top (<0.36), Mid (0.36~0.66), Bottom (>0.66)
             if (this.detectedLane === 1) {
-              if (this.smoothAngle < -enterTh) this.detectedLane = 0;
-              else if (this.smoothAngle > enterTh) this.detectedLane = 2;
+              if (this.smoothHandY < 0.36) this.detectedLane = 0;
+              else if (this.smoothHandY > 0.66) this.detectedLane = 2;
             } else if (this.detectedLane === 0) {
-              if (this.smoothAngle > -exitTh) this.detectedLane = 1;
+              if (this.smoothHandY > 0.40) this.detectedLane = 1;
             } else if (this.detectedLane === 2) {
-              if (this.smoothAngle < exitTh) this.detectedLane = 1;
+              if (this.smoothHandY < 0.62) this.detectedLane = 1;
             }
           }
         } catch (e) {
-          // Ignore transient landmark errors
+          // Guard against transient video timestamp issues
         }
 
-        // Consecutive 3-frame hold debounce to prevent false triggers
+        const inferMs = performance.now() - t0;
+        this.lastInferenceMs = inferMs;
+        this.smoothInferenceMs = this.smoothInferenceMs === 0
+          ? inferMs
+          : this.smoothInferenceMs * 0.7 + inferMs * 0.3;
+
+        // Consecutive 2-frame hold debounce to prevent false triggers with minimal latency
         if (gestureName !== 'None') {
           if (gestureName === this.holdGesture) {
             this.holdFrames = Math.min(this.requiredFrames + 1, this.holdFrames + 1);
@@ -1961,17 +1975,23 @@
         this.latest = {
           gesture: gestureName,
           confidence,
-          angle: this.smoothAngle,
+          handY: this.smoothHandY,
           lane: this.detectedLane,
           holdFrames: this.holdFrames,
           handLandmarks,
-          faceDetected
+          handDetected,
+          inferenceMs: this.smoothInferenceMs,
+          delegate: this.activeDelegate
         };
 
         if (this.onFrame) this.onFrame(this.latest);
         if (gestureName !== 'None' && this.holdFrames >= this.requiredFrames) {
           if (this.onConfirmedGesture) this.onConfirmedGesture(gestureName, confidence);
         }
+
+        // Self-scheduled 60ms throttle without overlapping/queuing lag
+        const waitMs = Math.max(16, this.throttleMs - inferMs);
+        this._scheduleNext(waitMs);
       }
     }
 
@@ -1985,6 +2005,7 @@
         this.effects = [];
         this.particles = [];
         this.handLandmarks = null;
+        this.handY = null;
         this.active = false;
         this.lastTime = 0;
       }
@@ -2044,6 +2065,28 @@
         }
         const ctx = this.ctx;
         ctx.clearRect(0, 0, w, h);
+
+        // Draw 3-zone (Top/Mid/Bottom) hand-Y guide lines
+        ctx.save();
+        ctx.strokeStyle = 'rgba(92, 225, 255, 0.28)';
+        ctx.setLineDash([6 * dpr, 6 * dpr]);
+        ctx.lineWidth = 1.2 * dpr;
+        [0.36, 0.66].forEach((ratio) => {
+          ctx.beginPath();
+          ctx.moveTo(0, h * ratio);
+          ctx.lineTo(w, h * ratio);
+          ctx.stroke();
+        });
+        if (this.handY !== null) {
+          ctx.setLineDash([]);
+          ctx.strokeStyle = 'rgba(78, 242, 161, 0.75)';
+          ctx.lineWidth = 2 * dpr;
+          ctx.beginPath();
+          ctx.moveTo(0, h * this.handY);
+          ctx.lineTo(w, h * this.handY);
+          ctx.stroke();
+        }
+        ctx.restore();
 
         // Draw mirrored hand skeleton dots
         if (this.handLandmarks) {
@@ -2171,6 +2214,11 @@
         this.shakeTime = 0;
         this.shakeMag = 0;
 
+        // Performance FPS counter
+        this.fps = 60;
+        this._fpsFrames = 0;
+        this._fpsLastReport = 0;
+
         // Gesture toast throttle
         this.lastWarnTime = 0;
       }
@@ -2204,10 +2252,22 @@
       start() {
         this.running = true;
         this.lastTime = performance.now();
+        this._fpsFrames = 0;
+        this._fpsLastReport = this.lastTime;
         const loop = (now) => {
           if (!this.running) return;
           const dt = Math.min(0.05, (now - this.lastTime) / 1000);
           this.lastTime = now;
+
+          this._fpsFrames++;
+          const fpsSpan = now - this._fpsLastReport;
+          if (fpsSpan >= 500) {
+            this.fps = Math.round((this._fpsFrames * 1000) / fpsSpan);
+            this._fpsFrames = 0;
+            this._fpsLastReport = now;
+            if (this.ui.onFpsUpdate) this.ui.onFpsUpdate(this.fps);
+          }
+
           if (!this.paused) {
             this.update(dt);
           }
@@ -3585,10 +3645,9 @@
       calFxCanvas: $('calFxCanvas'),
       calVisionStatus: $('calVisionStatus'),
       calGestureText: $('calGestureText'),
-      calAngleText: $('calAngleText'),
+      calHandYText: $('calHandYText'),
       calTiltLabel: $('calTiltLabel'),
-      btnToggleAxis: $('btnToggleAxis'),
-      btnResetNeutral: $('btnResetNeutral'),
+      calDelegateBadge: $('calDelegateBadge'),
       calLanePills: document.querySelectorAll('[data-cal-lane]'),
       calCards: document.querySelectorAll('.cal-card'),
       calProgressText: $('calProgressText'),
@@ -3596,11 +3655,13 @@
       btnCalStartGame: $('btnCalStartGame'),
       // Game
       gameCanvas: $('gameCanvas'),
+      perfBadge: $('perfBadge'),
+      btnLaneLockToggle: $('btnLaneLockToggle'),
       gameVideo: $('gameVideo'),
       camPip: $('camPip'),
       pipHoldFill: $('pipHoldFill'),
       pipGestureLabel: $('pipGestureLabel'),
-      pipAngleLabel: $('pipAngleLabel'),
+      pipHandYLabel: $('pipHandYLabel'),
       bottomControls: $('bottomControls'),
       hpBarFill: $('hpBarFill'),
       hpText: $('hpText'),
@@ -3635,9 +3696,30 @@
 
     let currentScreen = 'menu'; // 'menu' | 'calibration' | 'game'
     let controlMode = 'hybrid'; // 'hybrid' | 'motion' | 'button'
+    let laneLocked = true; // true = fixed at user-chosen lane; false = follow hand Y
+    let currentGameFps = 60;
+    let currentAiMs = 0;
     const verifiedGestures = new Set();
     const calLastTriggerAt = {};
     let toastTimeout = null;
+
+    function updatePerfBadge() {
+      if (controlMode === 'button' || !vision.isRunning) {
+        els.perfBadge.textContent = `FPS ${currentGameFps} · AI OFF`;
+      } else {
+        const msStr = currentAiMs > 0 ? `${Math.round(currentAiMs)}ms` : '--ms';
+        els.perfBadge.textContent = `FPS ${currentGameFps} · AI ${msStr} (${vision.activeDelegate})`;
+      }
+    }
+
+    function setLaneLocked(locked, notify = false) {
+      laneLocked = locked;
+      els.btnLaneLockToggle.classList.toggle('hand-auto', !locked);
+      els.btnLaneLockToggle.textContent = locked ? '🔒 위치고정' : '🖐️ 손높이';
+      if (notify) {
+        showToast(locked ? '🔒 마법사 위치 고정 (터치/버튼으로 이동)' : '🖐️ 손 높이(상·중·하) 자동 조준 ON', 1600);
+      }
+    }
 
     function showToast(msg, duration = 2000) {
       els.toastBanner.textContent = msg;
@@ -3648,6 +3730,10 @@
 
     const game = new DefenseGame(els.gameCanvas, sound, {
       showToast,
+      onFpsUpdate(fps) {
+        currentGameFps = fps;
+        updatePerfBadge();
+      },
       updateHud(data) {
         const hpPct = Math.max(0, Math.min(100, (data.hp / data.maxHp) * 100));
         els.hpBarFill.style.width = `${hpPct}%`;
@@ -3754,12 +3840,21 @@
 
       if (mode === 'button') {
         vision.stopAll();
+        currentAiMs = 0;
         els.camPip.classList.add('hidden');
+        els.btnLaneLockToggle.classList.add('hidden');
+        setLaneLocked(true, false);
+        updatePerfBadge();
         showToast('🎮 버튼 전용 모드 (카메라 OFF)');
       } else {
         els.camPip.classList.remove('hidden');
-        showToast(mode === 'hybrid' ? '🤝 하이브리드 모드 활성화' : '🖐️ 모션 전용 모드 활성화');
+        els.btnLaneLockToggle.classList.remove('hidden');
+        // Hybrid defaults to fixed wizard position so mobile touch placement never drifts;
+        // Motion-only defaults to hand-Y aiming (touching any lane still locks it immediately).
+        setLaneLocked(mode === 'hybrid', false);
+        showToast(mode === 'hybrid' ? '🤝 하이브리드 모드 (터치 위치고정)' : '🖐️ 모션 전용 모드 (손높이 조준)');
         const ok = await vision.start(els.gameVideo);
+        updatePerfBadge();
         if (!ok) {
           showToast('카메라를 사용할 수 없어 버튼 전용 모드로 전환합니다.', 2800);
           await applyControlMode('button', true);
@@ -3773,12 +3868,21 @@
     };
 
     vision.onFrame = (info) => {
+      currentAiMs = info.inferenceMs;
+      const laneLabels = ['상단', '중단', '하단'];
+
       if (currentScreen === 'calibration') {
         calFx.handLandmarks = info.handLandmarks;
+        calFx.handY = info.handDetected ? info.handY : null;
         const pct = Math.round(info.confidence * 100);
         const kr = GESTURE_KR[info.gesture] || '대기 중';
         els.calGestureText.textContent = info.gesture !== 'None' ? `${kr} (${pct}%)` : `대기 중 (0%)`;
-        els.calAngleText.textContent = `${info.angle.toFixed(1)}°`;
+        const yPct = Math.round(info.handY * 100);
+        const msStr = `${Math.round(info.inferenceMs)}ms`;
+        els.calHandYText.textContent = info.handDetected
+          ? `${laneLabels[info.lane]} (${yPct}%) · ${msStr}`
+          : `손 대기 · ${msStr}`;
+        els.calDelegateBadge.textContent = `${info.delegate} · 60ms · 2F`;
 
         els.calLanePills.forEach(pill => {
           pill.classList.toggle('active', Number(pill.dataset.calLane) === info.lane);
@@ -3789,8 +3893,8 @@
           card.classList.toggle('detecting', isMatch && !card.classList.contains('verified'));
         });
       } else if (currentScreen === 'game' && controlMode !== 'button') {
-        // Update head-tilt aiming lane
-        if (info.faceDetected) {
+        // Only move lane from hand-Y when NOT locked to a user-chosen position
+        if (!laneLocked && info.handDetected) {
           game.setLane(info.lane);
         }
         // Update PIP mini HUD
@@ -3798,7 +3902,10 @@
         els.pipHoldFill.style.width = `${holdPct}%`;
         const spellId = GESTURE_TO_SPELL[info.gesture];
         els.pipGestureLabel.textContent = spellId ? `${SPELLS[spellId].icon} ${SPELLS[spellId].name}` : '대기';
-        els.pipAngleLabel.textContent = `${Math.round(info.angle)}°`;
+        els.pipHandYLabel.textContent = info.handDetected
+          ? `${laneLabels[info.lane]} ${Math.round(info.handY * 100)}%`
+          : (laneLocked ? '고정' : '손대기');
+        updatePerfBadge();
       }
     };
 
@@ -3882,38 +3989,35 @@
       enterGame();
     });
 
-    els.btnToggleAxis.addEventListener('click', () => {
-      const axis = vision.toggleAxisMode();
-      if (axis === 'roll') {
-        els.btnToggleAxis.textContent = '축: 좌/우 기울기';
-        els.calTiltLabel.textContent = '고개 좌/우 기울기로 조준 라인 테스트';
-      } else {
-        els.btnToggleAxis.textContent = '축: 상/하 고개';
-        els.calTiltLabel.textContent = '고개 위/아래 움직임으로 조준 라인 테스트';
-      }
+    els.btnLaneLockToggle.addEventListener('click', () => {
+      sound.init();
+      setLaneLocked(!laneLocked, true);
     });
 
-    els.btnResetNeutral.addEventListener('click', () => {
-      vision.resetNeutral();
-      sound.playVerifySuccess();
-    });
-
-    // Touch/click on battlefield canvas switches target lane
+    // Touch/click on battlefield canvas moves wizard and locks to that chosen lane
     els.gameCanvas.addEventListener('pointerdown', (ev) => {
       if (currentScreen !== 'game' || game.paused) return;
+      ev.preventDefault();
       sound.init();
       const lane = game.laneFromCanvasY(ev.clientY);
       game.setLane(lane);
+      if (controlMode !== 'button' && !laneLocked) {
+        setLaneLocked(true, true);
+      } else {
+        setLaneLocked(true, false);
+      }
     });
 
     els.btnLaneUp.addEventListener('click', () => {
       sound.init();
       game.shiftLane(-1);
+      setLaneLocked(true, false);
     });
 
     els.btnLaneDown.addEventListener('click', () => {
       sound.init();
       game.shiftLane(1);
+      setLaneLocked(true, false);
     });
 
     els.spellBtns.forEach(btn => {
@@ -3973,9 +4077,11 @@
       if (key === 'w' || ev.key === 'ArrowUp') {
         ev.preventDefault();
         game.shiftLane(-1);
+        setLaneLocked(true, false);
       } else if (key === 's' || ev.key === 'ArrowDown') {
         ev.preventDefault();
         game.shiftLane(1);
+        setLaneLocked(true, false);
       } else if (key === '1') {
         game.requestCast('lightning', false);
       } else if (key === '2') {
