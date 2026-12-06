@@ -1,0 +1,3998 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0e1a" />
+  <title>Motion Defenders - 제스처 마법 라인 디펜스</title>
+  <style>
+    :root {
+      --bg-deep: #090c16;
+      --bg-panel: rgba(15, 21, 38, 0.88);
+      --bg-card: rgba(24, 33, 58, 0.88);
+      --border: rgba(120, 155, 255, 0.25);
+      --text-main: #eef3ff;
+      --text-sub: #9fb0d6;
+      --lightning: #ffe047;
+      --ice: #5ce1ff;
+      --fire: #ff6b35;
+      --shield: #4ef2a1;
+      --meteor: #d966ff;
+      --danger: #ff4d6d;
+      --ok: #34d399;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 20%, #17203a 0%, #090c16 70%);
+      color: var(--text-main);
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Noto Sans KR', sans-serif;
+      touch-action: manipulation;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      outline: none;
+      color: inherit;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* ================= SCREENS ================= */
+    .screen {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      padding: var(--safe-top) 0 var(--safe-bottom) 0;
+      z-index: 10;
+    }
+
+    /* ================= MENU SCREEN ================= */
+    #menuScreen {
+      align-items: center;
+      justify-content: center;
+      padding: calc(16px + var(--safe-top)) 16px calc(16px + var(--safe-bottom));
+      overflow-y: auto;
+      background:
+        radial-gradient(circle at 20% 15%, rgba(92, 225, 255, 0.14), transparent 45%),
+        radial-gradient(circle at 80% 80%, rgba(217, 102, 255, 0.16), transparent 45%),
+        linear-gradient(180deg, #0b1022 0%, #070911 100%);
+    }
+
+    .menu-card {
+      width: 100%;
+      max-width: 540px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 22px 20px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(12px);
+    }
+
+    .brand-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(92, 225, 255, 0.14);
+      border: 1px solid rgba(92, 225, 255, 0.35);
+      color: var(--ice);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    .title-wrap {
+      text-align: center;
+      margin-bottom: 16px;
+    }
+
+    .game-title {
+      margin: 8px 0 6px;
+      font-size: clamp(26px, 6vw, 36px);
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      background: linear-gradient(135deg, #ffffff 0%, #7be3ff 45%, #e28cff 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-shadow: 0 0 28px rgba(92, 225, 255, 0.25);
+    }
+
+    .game-subtitle {
+      margin: 0;
+      font-size: 13px;
+      color: var(--text-sub);
+      line-height: 1.45;
+    }
+
+    .section-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-sub);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin: 14px 0 8px;
+    }
+
+    .mode-selector {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .mode-btn {
+      background: rgba(17, 25, 45, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 12px;
+      padding: 10px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.18s ease;
+    }
+
+    .mode-btn .m-icon { font-size: 18px; }
+    .mode-btn .m-name { font-size: 12px; font-weight: 700; }
+    .mode-btn .m-desc { font-size: 10px; color: var(--text-sub); text-align: center; line-height: 1.25; }
+
+    .mode-btn.active {
+      background: linear-gradient(180deg, rgba(72, 132, 255, 0.32), rgba(40, 74, 160, 0.28));
+      border-color: var(--ice);
+      box-shadow: 0 0 18px rgba(92, 225, 255, 0.25);
+    }
+
+    .spell-guide-mini {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .mini-spell {
+      background: rgba(12, 18, 34, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 10px;
+      padding: 7px 4px;
+      text-align: center;
+    }
+
+    .mini-spell .ms-ico { font-size: 18px; line-height: 1.1; }
+    .mini-spell .ms-name { font-size: 10px; font-weight: 700; margin-top: 3px; }
+    .mini-spell .ms-key { font-size: 9px; color: var(--text-sub); margin-top: 1px; }
+
+    .menu-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .btn-primary, .btn-secondary {
+      padding: 13px 14px;
+      border-radius: 14px;
+      font-size: 14px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.12s ease, filter 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+      color: #fff;
+      box-shadow: 0 8px 24px rgba(99, 102, 241, 0.42);
+    }
+
+    .btn-secondary {
+      background: rgba(34, 48, 82, 0.95);
+      border: 1px solid rgba(92, 225, 255, 0.45);
+      color: #d9f7ff;
+    }
+
+    .btn-primary:active, .btn-secondary:active {
+      transform: scale(0.97);
+    }
+
+    .pc-hint {
+      margin-top: 12px;
+      font-size: 11px;
+      color: var(--text-sub);
+      text-align: center;
+      line-height: 1.45;
+    }
+
+    /* ================= CALIBRATION SCREEN ================= */
+    #calibrationScreen {
+      background: linear-gradient(180deg, #0b1022 0%, #070a14 100%);
+      padding: calc(10px + var(--safe-top)) 12px calc(12px + var(--safe-bottom));
+      overflow-y: auto;
+    }
+
+    .cal-container {
+      width: 100%;
+      max-width: 920px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      height: 100%;
+    }
+
+    .cal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .cal-title {
+      font-size: 17px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .cal-status-pill {
+      font-size: 11px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(92, 225, 255, 0.14);
+      border: 1px solid rgba(92, 225, 255, 0.35);
+      color: var(--ice);
+      font-weight: 700;
+    }
+
+    .cal-main {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+      gap: 12px;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .cal-preview-box {
+      position: relative;
+      background: #05070e;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      min-height: 220px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #calVideo {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transform: scaleX(-1);
+    }
+
+    #calFxCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .cal-overlay-hud {
+      position: absolute;
+      left: 8px;
+      right: 8px;
+      top: 8px;
+      display: flex;
+      justify-content: space-between;
+      gap: 6px;
+      pointer-events: none;
+    }
+
+    .cal-metric {
+      background: rgba(8, 12, 24, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 10px;
+      padding: 6px 9px;
+      backdrop-filter: blur(6px);
+      font-size: 11px;
+      line-height: 1.35;
+    }
+
+    .cal-metric strong {
+      display: block;
+      font-size: 13px;
+      color: #fff;
+    }
+
+    .cal-tilt-bar {
+      position: absolute;
+      left: 10px;
+      right: 10px;
+      bottom: 10px;
+      background: rgba(8, 12, 24, 0.82);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 12px;
+      padding: 7px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .tilt-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 11px;
+    }
+
+    .tilt-lanes {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
+    }
+
+    .tilt-lane-pill {
+      text-align: center;
+      padding: 4px;
+      border-radius: 7px;
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-sub);
+      font-size: 11px;
+      font-weight: 700;
+      transition: all 0.15s ease;
+    }
+
+    .tilt-lane-pill.active {
+      background: rgba(92, 225, 255, 0.25);
+      border: 1px solid var(--ice);
+      color: #fff;
+    }
+
+    .cal-axis-btn {
+      font-size: 10px;
+      padding: 3px 7px;
+      border-radius: 6px;
+      background: rgba(92, 225, 255, 0.16);
+      border: 1px solid rgba(92, 225, 255, 0.35);
+      color: var(--ice);
+      font-weight: 700;
+    }
+
+    .cal-checklist {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      overflow-y: auto;
+    }
+
+    .cal-card {
+      background: var(--bg-card);
+      border: 1.5px solid rgba(255, 255, 255, 0.12);
+      border-radius: 13px;
+      padding: 9px 11px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: all 0.2s ease;
+    }
+
+    .cal-card.detecting {
+      border-color: var(--ice);
+      box-shadow: 0 0 14px rgba(92, 225, 255, 0.3);
+    }
+
+    .cal-card.verified {
+      background: rgba(16, 72, 54, 0.52);
+      border-color: var(--ok);
+      box-shadow: 0 0 18px rgba(52, 211, 153, 0.28);
+    }
+
+    .cal-card-ico {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.07);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 21px;
+      flex-shrink: 0;
+    }
+
+    .cal-card-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .cal-card-name {
+      font-size: 13px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .cal-card-sub {
+      font-size: 11px;
+      color: var(--text-sub);
+      margin-top: 2px;
+    }
+
+    .cal-card-badge {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 8px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-sub);
+      flex-shrink: 0;
+    }
+
+    .cal-card.verified .cal-card-badge {
+      background: var(--ok);
+      color: #052e1f;
+    }
+
+    .cal-footer {
+      display: flex;
+      gap: 10px;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* ================= GAME SCREEN ================= */
+    #gameScreen {
+      background: #070a14;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .top-hud {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 6px 10px;
+      background: rgba(11, 16, 30, 0.94);
+      border-bottom: 1px solid var(--border);
+      z-index: 20;
+    }
+
+    .hud-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .stat-box {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 10px;
+      padding: 4px 8px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .bar-track {
+      width: 72px;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.12s linear;
+    }
+
+    #hpBarFill { background: linear-gradient(90deg, #ff4d6d, #ff8fa3); }
+    #manaBarFill { background: linear-gradient(90deg, #7c3aed, #e879f9); }
+
+    .mana-ready {
+      border-color: var(--meteor) !important;
+      box-shadow: 0 0 12px rgba(217, 102, 255, 0.6);
+      animation: pulseGlow 1s infinite alternate;
+    }
+
+    @keyframes pulseGlow {
+      from { box-shadow: 0 0 8px rgba(217, 102, 255, 0.4); }
+      to { box-shadow: 0 0 18px rgba(217, 102, 255, 0.95); }
+    }
+
+    .mode-toggle-group {
+      display: inline-flex;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 10px;
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .hud-mode-btn {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 7px;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--text-sub);
+    }
+
+    .hud-mode-btn.active {
+      background: rgba(92, 225, 255, 0.22);
+      color: #fff;
+      box-shadow: inset 0 0 0 1px rgba(92, 225, 255, 0.55);
+    }
+
+    .icon-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+    }
+
+    .stage-wrap {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      overflow: hidden;
+    }
+
+    #gameCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: none;
+    }
+
+    /* Boss HP Overlay */
+    #bossBarWrap {
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(360px, 68%);
+      background: rgba(20, 8, 16, 0.88);
+      border: 1.5px solid #ff4d6d;
+      border-radius: 12px;
+      padding: 6px 10px;
+      box-shadow: 0 0 22px rgba(255, 77, 109, 0.35);
+      pointer-events: none;
+      z-index: 15;
+    }
+
+    .boss-title {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 800;
+      color: #ffccd5;
+      margin-bottom: 4px;
+    }
+
+    .boss-track {
+      height: 9px;
+      background: rgba(255, 255, 255, 0.14);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    #bossBarFill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, #ff1e56, #ff9a00);
+      transition: width 0.1s linear;
+    }
+
+    /* In-game Mini Camera PIP */
+    #camPip {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      width: 112px;
+      background: rgba(8, 12, 24, 0.85);
+      border: 1.5px solid rgba(92, 225, 255, 0.45);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.5);
+      z-index: 18;
+    }
+
+    .pip-video-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      background: #04060d;
+    }
+
+    #gameVideo {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transform: scaleX(-1);
+    }
+
+    .pip-hold-bar {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 4px;
+      background: rgba(255, 255, 255, 0.15);
+    }
+
+    #pipHoldFill {
+      height: 100%;
+      width: 0%;
+      background: var(--ok);
+      transition: width 0.05s linear;
+    }
+
+    .pip-footer {
+      padding: 3px 6px;
+      font-size: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: #dbeafe;
+      gap: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+
+    /* Toast Banner */
+    #toastBanner {
+      position: absolute;
+      top: 52px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(12, 19, 38, 0.92);
+      border: 1px solid rgba(92, 225, 255, 0.55);
+      color: #fff;
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+      z-index: 30;
+      white-space: nowrap;
+      max-width: 90%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    #toastBanner.show { opacity: 1; }
+
+    /* ================= BOTTOM CONTROLS ================= */
+    #bottomControls {
+      background: rgba(10, 14, 28, 0.96);
+      border-top: 1px solid var(--border);
+      padding: 7px 8px calc(7px + var(--safe-bottom));
+      display: flex;
+      align-items: stretch;
+      gap: 6px;
+      z-index: 20;
+    }
+
+    .lane-pad {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      width: 44px;
+      flex-shrink: 0;
+    }
+
+    .lane-step-btn {
+      flex: 1;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      font-size: 13px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .lane-step-btn:active {
+      background: rgba(92, 225, 255, 0.3);
+    }
+
+    .spell-bar {
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+    }
+
+    .spell-btn {
+      position: relative;
+      overflow: hidden;
+      border-radius: 13px;
+      padding: 7px 4px;
+      background: linear-gradient(180deg, rgba(28, 40, 70, 0.95), rgba(16, 23, 44, 0.98));
+      border: 1.5px solid rgba(255, 255, 255, 0.16);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      min-height: 60px;
+      transition: transform 0.08s ease, border-color 0.15s ease;
+    }
+
+    .spell-btn:active { transform: scale(0.95); }
+
+    .spell-btn[data-spell="lightning"] { border-color: rgba(255, 224, 71, 0.55); }
+    .spell-btn[data-spell="ice"] { border-color: rgba(92, 225, 255, 0.55); }
+    .spell-btn[data-spell="fire"] { border-color: rgba(255, 107, 53, 0.55); }
+    .spell-btn[data-spell="shield"] { border-color: rgba(78, 242, 161, 0.55); }
+    .spell-btn[data-spell="meteor"] { border-color: rgba(217, 102, 255, 0.4); }
+
+    .spell-btn.ready-ult {
+      border-color: #f0abfc;
+      background: linear-gradient(180deg, rgba(139, 44, 212, 0.65), rgba(65, 18, 108, 0.95));
+      animation: pulseGlow 0.9s infinite alternate;
+    }
+
+    .spell-btn.disabled-ult {
+      opacity: 0.55;
+    }
+
+    .sb-ico { font-size: 20px; line-height: 1; }
+    .sb-name { font-size: 11px; font-weight: 800; }
+    .sb-hint { font-size: 9px; color: var(--text-sub); }
+
+    .sb-cd-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(5, 8, 16, 0.76);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 900;
+      color: #fff;
+      pointer-events: none;
+    }
+
+    /* ================= MODAL OVERLAY ================= */
+    #modalOverlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 7, 15, 0.78);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 400px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 22px 20px;
+      text-align: center;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65);
+    }
+
+    .modal-title {
+      font-size: 24px;
+      font-weight: 900;
+      margin: 0 0 8px;
+    }
+
+    .modal-desc {
+      font-size: 13px;
+      color: var(--text-sub);
+      margin: 0 0 16px;
+      line-height: 1.5;
+    }
+
+    .modal-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .m-stat {
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 11px;
+      padding: 8px 6px;
+    }
+
+    .m-stat span { display: block; font-size: 10px; color: var(--text-sub); }
+    .m-stat strong { display: block; font-size: 16px; margin-top: 2px; }
+
+    .modal-btns {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    /* ================= RESPONSIVE ================= */
+    @media (max-width: 720px) {
+      .cal-main {
+        grid-template-columns: 1fr;
+      }
+      .cal-preview-box {
+        min-height: 195px;
+        max-height: 36dvh;
+      }
+      .spell-guide-mini {
+        grid-template-columns: repeat(5, 1fr);
+      }
+      #camPip {
+        width: 92px;
+      }
+      .bar-track {
+        width: 54px;
+      }
+    }
+
+    @media (max-height: 520px) and (orientation: landscape) {
+      .top-hud {
+        padding: 4px 8px;
+      }
+      .stat-box {
+        padding: 2px 6px;
+        font-size: 11px;
+      }
+      #bottomControls {
+        padding: 4px 8px calc(4px + var(--safe-bottom));
+      }
+      .spell-btn {
+        min-height: 44px;
+        padding: 4px 2px;
+      }
+      .sb-ico { font-size: 16px; }
+      .sb-hint { display: none; }
+      #camPip {
+        width: 86px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== 1. MAIN MENU SCREEN ==================== -->
+  <section id="menuScreen" class="screen">
+    <div class="menu-card">
+      <div class="title-wrap">
+        <span class="brand-badge">⚡ AI Gesture &amp; Face Vision Defense</span>
+        <h1 class="game-title">MOTION DEFENDERS</h1>
+        <p class="game-subtitle">
+          한 손 제스처와 고개 기울기로 마법을 시전해<br />
+          해골 악당 군단으로부터 마법 성채를 수호하세요!
+        </p>
+      </div>
+
+      <div class="section-label">조작 모드 선택</div>
+      <div class="mode-selector" id="menuModeSelector">
+        <button class="mode-btn active" data-mode="hybrid">
+          <span class="m-icon">🤝</span>
+          <span class="m-name">하이브리드</span>
+          <span class="m-desc">카메라 제스처 +<br />하단 버튼 동시</span>
+        </button>
+        <button class="mode-btn" data-mode="motion">
+          <span class="m-icon">🖐️</span>
+          <span class="m-name">모션 전용</span>
+          <span class="m-desc">버튼 숨김<br />순수 제스처 전투</span>
+        </button>
+        <button class="mode-btn" data-mode="button">
+          <span class="m-icon">🎮</span>
+          <span class="m-name">버튼 전용</span>
+          <span class="m-desc">카메라 OFF<br />터치/키보드 전용</span>
+        </button>
+      </div>
+
+      <div class="section-label">마법 제스처 &amp; 상성 요약</div>
+      <div class="spell-guide-mini">
+        <div class="mini-spell">
+          <div class="ms-ico">☝️</div>
+          <div class="ms-name" style="color:var(--lightning)">번개</div>
+          <div class="ms-key">기사 2x · [1]</div>
+        </div>
+        <div class="mini-spell">
+          <div class="ms-ico">✌️</div>
+          <div class="ms-name" style="color:var(--ice)">얼음</div>
+          <div class="ms-key">감속50% · [2]</div>
+        </div>
+        <div class="mini-spell">
+          <div class="ms-ico">🖐️</div>
+          <div class="ms-name" style="color:var(--fire)">화염구</div>
+          <div class="ms-key">광역폭발 · [3]</div>
+        </div>
+        <div class="mini-spell">
+          <div class="ms-ico">✊</div>
+          <div class="ms-name" style="color:var(--shield)">보호막</div>
+          <div class="ms-key">무적+밀침 · [4]</div>
+        </div>
+        <div class="mini-spell">
+          <div class="ms-ico">👍</div>
+          <div class="ms-name" style="color:var(--meteor)">메테오</div>
+          <div class="ms-key">마나100% · [5]</div>
+        </div>
+      </div>
+
+      <div class="menu-actions">
+        <button id="btnOpenCalibration" class="btn-secondary">🎯 모션 테스트</button>
+        <button id="btnQuickStart" class="btn-primary">⚔️ 게임 시작</button>
+      </div>
+
+      <p class="pc-hint">
+        고개 기울기 또는 전장 라인 터치로 상·중·하 라인 조준 변경<br />
+        PC 단축키: <b>1~5</b> 마법 시전 · <b>W/S</b>(또는 ↑/↓) 라인 이동 · <b>Space</b> 일시정지
+      </p>
+    </div>
+  </section>
+
+  <!-- ==================== 2. CALIBRATION SCREEN ==================== -->
+  <section id="calibrationScreen" class="screen hidden">
+    <div class="cal-container">
+      <div class="cal-header">
+        <div class="cal-title">
+          <span>🎯 모션 테스트 (캘리브레이션)</span>
+        </div>
+        <div id="calVisionStatus" class="cal-status-pill">AI 엔진 준비 중...</div>
+      </div>
+
+      <div class="cal-main">
+        <div class="cal-preview-box">
+          <video id="calVideo" playsinline autoplay muted></video>
+          <canvas id="calFxCanvas"></canvas>
+
+          <div class="cal-overlay-hud">
+            <div class="cal-metric">
+              손 제스처 / 신뢰도
+              <strong id="calGestureText">대기 중 (0%)</strong>
+            </div>
+            <div class="cal-metric" style="text-align:right">
+              고개 각도
+              <strong id="calAngleText">0.0°</strong>
+            </div>
+          </div>
+
+          <div class="cal-tilt-bar">
+            <div class="tilt-row">
+              <span id="calTiltLabel">고개 좌/우 기울기로 조준 라인 테스트</span>
+              <div style="display:flex; gap:4px;">
+                <button id="btnToggleAxis" class="cal-axis-btn">축: 좌/우 기울기</button>
+                <button id="btnResetNeutral" class="cal-axis-btn">기준점 리셋</button>
+              </div>
+            </div>
+            <div class="tilt-lanes">
+              <div class="tilt-lane-pill" data-cal-lane="0">⬆️ 상단 라인</div>
+              <div class="tilt-lane-pill active" data-cal-lane="1">➡️ 중단 라인</div>
+              <div class="tilt-lane-pill" data-cal-lane="2">⬇️ 하단 라인</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="cal-checklist" id="calChecklist">
+          <div class="cal-card" data-gesture="Pointing_Up">
+            <div class="cal-card-ico">☝️</div>
+            <div class="cal-card-info">
+              <div class="cal-card-name" style="color:var(--lightning)">번개 마법 (Pointing_Up)</div>
+              <div class="cal-card-sub">검지 1개 펴기 · 중갑 해골 기사 2배 데미지</div>
+            </div>
+            <span class="cal-card-badge">대기</span>
+          </div>
+
+          <div class="cal-card" data-gesture="Victory">
+            <div class="cal-card-ico">✌️</div>
+            <div class="cal-card-info">
+              <div class="cal-card-name" style="color:var(--ice)">얼음 마법 (Victory)</div>
+              <div class="cal-card-sub">브이 표시 · 라인 관통 + 3초 이동속도 50% 감속</div>
+            </div>
+            <span class="cal-card-badge">대기</span>
+          </div>
+
+          <div class="cal-card" data-gesture="Open_Palm">
+            <div class="cal-card-ico">🖐️</div>
+            <div class="cal-card-info">
+              <div class="cal-card-name" style="color:var(--fire)">화염구 (Open_Palm)</div>
+              <div class="cal-card-sub">손바닥 펴기 · 광역 폭발 (궁수·리치 다수 처치)</div>
+            </div>
+            <span class="cal-card-badge">대기</span>
+          </div>
+
+          <div class="cal-card" data-gesture="Closed_Fist">
+            <div class="cal-card-ico">✊</div>
+            <div class="cal-card-info">
+              <div class="cal-card-name" style="color:var(--shield)">성채 보호막 (Closed_Fist)</div>
+              <div class="cal-card-sub">주먹 쥐기 · 2초 무적 + 근접 적 밀어내기</div>
+            </div>
+            <span class="cal-card-badge">대기</span>
+          </div>
+
+          <div class="cal-card" data-gesture="Thumb_Up">
+            <div class="cal-card-ico">👍</div>
+            <div class="cal-card-info">
+              <div class="cal-card-name" style="color:var(--meteor)">필살기 메테오 (Thumb_Up)</div>
+              <div class="cal-card-sub">엄지 척 · 마나 100% 시 전 라인 초대형 폭격</div>
+            </div>
+            <span class="cal-card-badge">대기</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="cal-footer">
+        <button id="btnCalBack" class="btn-secondary" style="padding:11px 16px;">← 메인</button>
+        <div id="calProgressText" style="font-size:12px; color:var(--text-sub); font-weight:700;">확인 완료: 0 / 5</div>
+        <button id="btnCalStartGame" class="btn-primary" style="padding:11px 20px;">⚔️ 바로 게임 시작</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 3. GAME SCREEN ==================== -->
+  <section id="gameScreen" class="screen hidden">
+    <header class="top-hud">
+      <div class="hud-group">
+        <div class="stat-box" title="성채 체력">
+          <span>🏰</span>
+          <div class="bar-track"><div id="hpBarFill" class="bar-fill" style="width:100%"></div></div>
+          <span id="hpText">500</span>
+        </div>
+        <div class="stat-box" id="manaStatBox" title="필살기 마나 게이지">
+          <span>✨</span>
+          <div class="bar-track"><div id="manaBarFill" class="bar-fill" style="width:0%"></div></div>
+          <span id="manaText">0%</span>
+        </div>
+        <div class="stat-box">
+          <span id="waveText">WAVE 1/5</span>
+          <span style="opacity:0.35">|</span>
+          <span id="scoreText">0</span>
+        </div>
+      </div>
+
+      <div class="hud-group">
+        <div class="mode-toggle-group" id="hudModeToggle">
+          <button class="hud-mode-btn active" data-mode="hybrid">하이브리드</button>
+          <button class="hud-mode-btn" data-mode="motion">모션전용</button>
+          <button class="hud-mode-btn" data-mode="button">버튼전용</button>
+        </div>
+        <button id="btnSoundToggle" class="icon-btn" title="효과음 켜기/끄기">🔊</button>
+        <button id="btnPauseToggle" class="icon-btn" title="일시정지">⏸️</button>
+      </div>
+    </header>
+
+    <div class="stage-wrap" id="stageWrap">
+      <canvas id="gameCanvas"></canvas>
+
+      <div id="bossBarWrap" class="hidden">
+        <div class="boss-title">
+          <span>🏴‍☠️ BOSS · 해골 해적 선장</span>
+          <span id="bossHpText">900 / 900</span>
+        </div>
+        <div class="boss-track"><div id="bossBarFill"></div></div>
+      </div>
+
+      <div id="camPip" class="hidden">
+        <div class="pip-video-wrap">
+          <video id="gameVideo" playsinline autoplay muted></video>
+          <div class="pip-hold-bar"><div id="pipHoldFill"></div></div>
+        </div>
+        <div class="pip-footer">
+          <span id="pipGestureLabel">대기</span>
+          <span id="pipAngleLabel">0°</span>
+        </div>
+      </div>
+
+      <div id="toastBanner"></div>
+    </div>
+
+    <footer id="bottomControls">
+      <div class="lane-pad">
+        <button id="btnLaneUp" class="lane-step-btn" title="위 라인 (W)">▲</button>
+        <button id="btnLaneDown" class="lane-step-btn" title="아래 라인 (S)">▼</button>
+      </div>
+
+      <div class="spell-bar">
+        <button class="spell-btn" data-spell="lightning">
+          <span class="sb-ico">⚡</span>
+          <span class="sb-name" style="color:var(--lightning)">번개</span>
+          <span class="sb-hint">☝️ [1]</span>
+          <div class="sb-cd-overlay hidden" data-cd="lightning"></div>
+        </button>
+        <button class="spell-btn" data-spell="ice">
+          <span class="sb-ico">❄️</span>
+          <span class="sb-name" style="color:var(--ice)">얼음</span>
+          <span class="sb-hint">✌️ [2]</span>
+          <div class="sb-cd-overlay hidden" data-cd="ice"></div>
+        </button>
+        <button class="spell-btn" data-spell="fire">
+          <span class="sb-ico">🔥</span>
+          <span class="sb-name" style="color:var(--fire)">화염구</span>
+          <span class="sb-hint">🖐️ [3]</span>
+          <div class="sb-cd-overlay hidden" data-cd="fire"></div>
+        </button>
+        <button class="spell-btn" data-spell="shield">
+          <span class="sb-ico">🛡️</span>
+          <span class="sb-name" style="color:var(--shield)">보호막</span>
+          <span class="sb-hint">✊ [4]</span>
+          <div class="sb-cd-overlay hidden" data-cd="shield"></div>
+        </button>
+        <button class="spell-btn disabled-ult" data-spell="meteor" id="btnSpellMeteor">
+          <span class="sb-ico">☄️</span>
+          <span class="sb-name" style="color:var(--meteor)">메테오</span>
+          <span class="sb-hint">👍 [5]</span>
+          <div class="sb-cd-overlay hidden" data-cd="meteor"></div>
+        </button>
+      </div>
+    </footer>
+  </section>
+
+  <!-- ==================== 4. MODAL OVERLAY ==================== -->
+  <div id="modalOverlay" class="hidden">
+    <div class="modal-box">
+      <h2 id="modalTitle" class="modal-title">일시정지</h2>
+      <p id="modalDesc" class="modal-desc">전투가 잠시 멈췄습니다.</p>
+      <div class="modal-stats">
+        <div class="m-stat"><span>도달 웨이브</span><strong id="mStatWave">1</strong></div>
+        <div class="m-stat"><span>처치 해골</span><strong id="mStatKills">0</strong></div>
+        <div class="m-stat"><span>점수</span><strong id="mStatScore">0</strong></div>
+      </div>
+      <div class="modal-btns" id="modalBtns"></div>
+    </div>
+  </div>
+
+  <!-- ==================== MAIN APPLICATION MODULE ==================== -->
+  <script type="module">
+    'use strict';
+
+    /* =====================================================================
+     * 1. CONSTANTS & CONFIG
+     * ===================================================================== */
+    const MEDIAPIPE_BASE = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
+    const GESTURE_MODEL_URL = 'https://storage.googleapis.com/mediapipe-models/gesture_recognizer/gesture_recognizer/float16/1/gesture_recognizer.task';
+    const FACE_MODEL_URL = 'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task';
+
+    const GESTURE_TO_SPELL = {
+      Pointing_Up: 'lightning',
+      Victory: 'ice',
+      Open_Palm: 'fire',
+      Closed_Fist: 'shield',
+      Thumb_Up: 'meteor'
+    };
+
+    const GESTURE_KR = {
+      Pointing_Up: '검지 펴기 (번개)',
+      Victory: '브이 (얼음)',
+      Open_Palm: '손바닥 (화염구)',
+      Closed_Fist: '주먹 (보호막)',
+      Thumb_Up: '엄지 척 (메테오)',
+      None: '대기 중'
+    };
+
+    const SPELLS = {
+      lightning: {
+        id: 'lightning',
+        name: '번개 마법',
+        icon: '⚡',
+        color: '#ffe047',
+        cooldown: 0.7,
+        damage: 72,
+        manaGain: 4
+      },
+      ice: {
+        id: 'ice',
+        name: '얼음 마법',
+        icon: '❄️',
+        color: '#5ce1ff',
+        cooldown: 1.0,
+        damage: 34,
+        slowDuration: 3.0,
+        slowFactor: 0.5,
+        manaGain: 4
+      },
+      fire: {
+        id: 'fire',
+        name: '화염구',
+        icon: '🔥',
+        color: '#ff6b35',
+        cooldown: 1.2,
+        damage: 54,
+        aoeRadius: 0.16, // fraction of battlefield width
+        manaGain: 5
+      },
+      shield: {
+        id: 'shield',
+        name: '성채 보호막',
+        icon: '🛡️',
+        color: '#4ef2a1',
+        cooldown: 5.0,
+        duration: 2.0,
+        knockbackDist: 0.22,
+        damage: 18,
+        manaGain: 6
+      },
+      meteor: {
+        id: 'meteor',
+        name: '필살기 메테오',
+        icon: '☄️',
+        color: '#d966ff',
+        cooldown: 1.5,
+        damage: 270,
+        requiresFullMana: true
+      }
+    };
+
+    const ENEMY_TYPES = {
+      dark_knight: {
+        id: 'dark_knight',
+        name: '해골 암흑 기사',
+        hp: 220,
+        speed: 0.048,
+        atk: 26,
+        atkInterval: 1.5,
+        range: 0.03,
+        size: 1.15,
+        score: 140,
+        mana: 14,
+        weakness: 'lightning'
+      },
+      berserker: {
+        id: 'berserker',
+        name: '해골 광전사',
+        hp: 88,
+        speed: 0.118,
+        atk: 16,
+        atkInterval: 0.9,
+        range: 0.02,
+        size: 0.96,
+        score: 90,
+        mana: 10,
+        weakness: 'ice'
+      },
+      archer: {
+        id: 'archer',
+        name: '해골 궁수',
+        hp: 58,
+        speed: 0.068,
+        atk: 13,
+        atkInterval: 2.2,
+        range: 0.44,
+        size: 0.92,
+        score: 100,
+        mana: 10,
+        weakness: 'fire'
+      },
+      lich: {
+        id: 'lich',
+        name: '해골 리치',
+        hp: 98,
+        speed: 0.056,
+        atk: 14,
+        atkInterval: 2.4,
+        range: 0.36,
+        healInterval: 3.4,
+        healAmount: 36,
+        healRadius: 0.24,
+        size: 1.04,
+        score: 150,
+        mana: 15,
+        weakness: 'fire'
+      },
+      pirate_captain: {
+        id: 'pirate_captain',
+        name: '해골 해적 선장',
+        hp: 920,
+        speed: 0.038,
+        atk: 42,
+        atkInterval: 1.75,
+        range: 0.06,
+        summonInterval: 6.2,
+        size: 1.62,
+        score: 1000,
+        mana: 40,
+        isBoss: true
+      }
+    };
+
+    const WAVES = [
+      {
+        title: 'WAVE 1 · 척후 해골단',
+        spawns: [
+          { t: 0.8, type: 'berserker', lane: 1 },
+          { t: 2.5, type: 'archer', lane: 0 },
+          { t: 4.2, type: 'berserker', lane: 2 },
+          { t: 6.0, type: 'archer', lane: 1 },
+          { t: 7.8, type: 'berserker', lane: 0 },
+          { t: 9.5, type: 'archer', lane: 2 },
+          { t: 11.2, type: 'berserker', lane: 1 },
+          { t: 12.6, type: 'archer', lane: 1 }
+        ]
+      },
+      {
+        title: 'WAVE 2 · 암흑 기사대의 진군',
+        spawns: [
+          { t: 0.8, type: 'dark_knight', lane: 1 },
+          { t: 2.2, type: 'archer', lane: 0 },
+          { t: 2.8, type: 'archer', lane: 2 },
+          { t: 5.0, type: 'berserker', lane: 0 },
+          { t: 6.5, type: 'dark_knight', lane: 2 },
+          { t: 8.2, type: 'archer', lane: 1 },
+          { t: 9.4, type: 'berserker', lane: 1 },
+          { t: 11.2, type: 'dark_knight', lane: 0 },
+          { t: 12.6, type: 'archer', lane: 0 },
+          { t: 13.8, type: 'archer', lane: 2 }
+        ]
+      },
+      {
+        title: 'WAVE 3 · 저주받은 리치와 광전사',
+        spawns: [
+          { t: 0.8, type: 'berserker', lane: 0 },
+          { t: 1.4, type: 'berserker', lane: 2 },
+          { t: 2.8, type: 'lich', lane: 1 },
+          { t: 4.0, type: 'dark_knight', lane: 1 },
+          { t: 5.8, type: 'archer', lane: 0 },
+          { t: 6.6, type: 'archer', lane: 2 },
+          { t: 8.2, type: 'berserker', lane: 1 },
+          { t: 9.2, type: 'lich', lane: 0 },
+          { t: 10.6, type: 'dark_knight', lane: 2 },
+          { t: 12.0, type: 'berserker', lane: 2 },
+          { t: 13.4, type: 'archer', lane: 1 },
+          { t: 14.8, type: 'berserker', lane: 0 }
+        ]
+      },
+      {
+        title: 'WAVE 4 · 해골 군단 총공세',
+        spawns: [
+          { t: 0.7, type: 'dark_knight', lane: 0 },
+          { t: 1.5, type: 'dark_knight', lane: 2 },
+          { t: 2.6, type: 'lich', lane: 0 },
+          { t: 3.4, type: 'berserker', lane: 1 },
+          { t: 4.2, type: 'berserker', lane: 1 },
+          { t: 5.8, type: 'archer', lane: 1 },
+          { t: 6.4, type: 'archer', lane: 2 },
+          { t: 7.8, type: 'lich', lane: 2 },
+          { t: 9.0, type: 'dark_knight', lane: 1 },
+          { t: 10.4, type: 'berserker', lane: 0 },
+          { t: 11.2, type: 'berserker', lane: 2 },
+          { t: 12.6, type: 'archer', lane: 0 },
+          { t: 13.2, type: 'archer', lane: 1 },
+          { t: 14.5, type: 'dark_knight', lane: 0 },
+          { t: 15.6, type: 'lich', lane: 1 }
+        ]
+      },
+      {
+        title: 'WAVE 5 · BOSS 해골 해적 선장',
+        spawns: [
+          { t: 1.0, type: 'archer', lane: 0 },
+          { t: 1.5, type: 'archer', lane: 2 },
+          { t: 2.6, type: 'pirate_captain', lane: 1 },
+          { t: 5.5, type: 'berserker', lane: 0 },
+          { t: 7.2, type: 'lich', lane: 2 },
+          { t: 9.5, type: 'dark_knight', lane: 0 },
+          { t: 12.0, type: 'archer', lane: 1 },
+          { t: 14.2, type: 'berserker', lane: 2 },
+          { t: 16.5, type: 'lich', lane: 0 },
+          { t: 19.0, type: 'dark_knight', lane: 2 }
+        ]
+      }
+    ];
+
+    /* =====================================================================
+     * 2. WEB AUDIO SYNTHESIS ENGINE (Zero External Audio Files)
+     * ===================================================================== */
+    class SoundEngine {
+      constructor() {
+        this.ctx = null;
+        this.muted = false;
+        this.noiseBuffer = null;
+      }
+
+      init() {
+        if (!this.ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          this.ctx = new AC();
+          this.noiseBuffer = this._createNoiseBuffer();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume().catch(() => {});
+        }
+      }
+
+      _createNoiseBuffer() {
+        const len = this.ctx.sampleRate * 1.5;
+        const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+        return buf;
+      }
+
+      toggleMute() {
+        this.muted = !this.muted;
+        return this.muted;
+      }
+
+      _ready() {
+        return !this.muted && this.ctx && this.ctx.state === 'running';
+      }
+
+      playChant() {
+        if (!this._ready()) return;
+        const t = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(340, t);
+        osc.frequency.exponentialRampToValueAtTime(680, t + 0.22);
+        gain.gain.setValueAtTime(0.001, t);
+        gain.gain.linearRampToValueAtTime(0.09, t + 0.05);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.24);
+        osc.connect(gain).connect(this.ctx.destination);
+        osc.start(t);
+        osc.stop(t + 0.25);
+      }
+
+      playLightning() {
+        if (!this._ready()) return;
+        const t = this.ctx.currentTime;
+        // Electric crackle noise
+        const noise = this.ctx.createBufferSource();
+        noise.buffer = this.noiseBuffer;
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(2200, t);
+        filter.Q.value = 1.6;
+        const nGain = this.ctx.createGain();
+        nGain.gain.setValueAtTime(0.28, t);
+        nGain.gain.exponentialRampToValueAtTime(0.001, t + 0.28);
+        noise.connect(filter).connect(nGain).connect(this.ctx.destination);
+        noise.start(t);
+        noise.stop(t + 0.3);
+
+        // High-voltage snap osc
+        const osc = this.ctx.createOscillator();
+        const oGain = this.ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(1100, t);
+        osc.frequency.exponentialRampToValueAtTime(95, t + 0.22);
+        oGain.gain.setValueAtTime(0.18, t);
+        oGain.gain.exponentialRampToValueAtTime(0.001, t + 0.24);
+        osc.connect(oGain).connect(this.ctx.destination);
+        osc.start(t);
+        osc.stop(t + 0.25);
+      }
+
+      playIce() {
+        if (!this._ready()) return;
+        const t = this.ctx.currentTime;
+        const notes = [880, 1174, 1567, 2093];
+        notes.forEach((freq, i) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, t + i * 0.035);
+          gain.gain.setValueAtTime(0.001, t + i * 0.035);
+          gain.gain.linearRampToValueAtTime(0.11, t + i * 0.035 + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + i * 0.035 + 0.24);
+          osc.connect(gain).connect(this.ctx.destination);
+          osc.start(t + i * 0.035);
+          osc.stop(t + i * 0.035 + 0.25);
+        });
+
+        const noise = this.ctx.createBufferSource();
+        noise.buffer = this.noiseBuffer;
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = 'highpass';
+        filter.frequency.setValueAtTime(3400, t);
+        const nGain = this.ctx.createGain();
+        nGain.gain.setValueAtTime(0.12, t);
+        nGain.gain.exponentialRampToValueAtTime(0.001, t + 0.32);
+        noise.connect(filter).connect(nGain).connect(this.ctx.destination);
+        noise.start(t);
+        noise.stop(t + 0.34);
+      }
+
+      playFireCast() {
+        if (!this._ready()) return;
+        const t = this.ctx.currentTime;
+        const noise = this.ctx.createBufferSource();
+        noise.buffer = this.noiseBuffer;
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(900, t);
+        filter.frequency.exponentialRampToValueAtTime(240, t + 0.22);
+        const gain = this.ctx.createGain();
+        gain.gain.setValueAtTime(0.2, t);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.24);
+        noise.connect(filter).connect(gain).connect(this.ctx.destination);
+        noise.start(t);
+        noise.stop(t + 0.25);
+      }
+
+      playExplosion(big = false) {
+        if (!this._ready()) return;
+        const t = this.ctx.currentTime;
+        const dur = big ? 0.65 : 0.38;
+
+        const noise = this.ctx.createBufferSource();
+        noise.buffer = this.noiseBuffer;
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(big ? 580 : 820, t);
+        filter.frequency.exponentialRampToValueAtTime(70, t + dur);
+        const nGain = this.ctx.createGain();
+        nGain.gain.setValueAtTime(big ? 0.34 : 0.24, t);
+        nGain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+        noise.connect(filter).connect(nGain).connect(this.ctx.destination);
+        noise.start(t);
+        noise.stop(t + dur + 0.02);
+
+        const osc = this.ctx.createOscillator();
+        const oGain = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(big ? 130 : 170, t);
+        osc.frequency.exponentialRampToValueAtTime(32, t + dur * 0.8);
+        oGain.gain.setValueAtTime(big ? 0.3 : 0.2, t);
+        oGain.gain.exponentialRampToValueAtTime(0.001, t + dur * 0.85);
+        osc.connect(oGain).connect(this.ctx.destination);
+        osc.start(t);
+        osc.stop(t + dur);
+      }
+
+      playShield() {
+        if (!this._ready()) return;
+        const t = this.ctx.currentTime;
+        [261.6, 392.0, 523.25].forEach((freq, idx) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = idx === 0 ? 'sine' : 'triangle';
+          osc.frequency.setValueAtTime(freq, t);
+          osc.frequency.exponentialRampToValueAtTime(freq * 1.15, t + 0.35);
+          gain.gain.setValueAtTime(0.11, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.42);
+          osc.connect(gain).connect(this.ctx.destination);
+          osc.start(t);
+          osc.stop(t + 0.45);
+        });
+      }
+
+      playMeteor() {
+        if (!this._ready()) return;
+        this.playExplosion(true);
+        const t = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(320, t);
+        osc.frequency.exponentialRampToValueAtTime(42, t + 0.75);
+        gain.gain.setValueAtTime(0.18, t);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.78);
+        osc.connect(gain).connect(this.ctx.destination);
+        osc.start(t);
+        osc.stop(t + 0.8);
+      }
+
+      playCastleHit(blocked = false) {
+        if (!this._ready()) return;
+        const t = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = blocked ? 'triangle' : 'square';
+        osc.frequency.setValueAtTime(blocked ? 620 : 120, t);
+        osc.frequency.exponentialRampToValueAtTime(blocked ? 880 : 48, t + 0.14);
+        gain.gain.setValueAtTime(blocked ? 0.11 : 0.16, t);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.16);
+        osc.connect(gain).connect(this.ctx.destination);
+        osc.start(t);
+        osc.stop(t + 0.17);
+      }
+
+      playHeal() {
+        if (!this._ready()) return;
+        const t = this.ctx.currentTime;
+        [440, 554, 659].forEach((f, i) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(f, t + i * 0.05);
+          gain.gain.setValueAtTime(0.07, t + i * 0.05);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + i * 0.05 + 0.2);
+          osc.connect(gain).connect(this.ctx.destination);
+          osc.start(t + i * 0.05);
+          osc.stop(t + i * 0.05 + 0.22);
+        });
+      }
+
+      playVerifySuccess() {
+        if (!this._ready()) return;
+        const t = this.ctx.currentTime;
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(f, t + i * 0.055);
+          gain.gain.setValueAtTime(0.1, t + i * 0.055);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + i * 0.055 + 0.22);
+          osc.connect(gain).connect(this.ctx.destination);
+          osc.start(t + i * 0.055);
+          osc.stop(t + i * 0.055 + 0.24);
+        });
+      }
+
+      playWaveClear() {
+        if (!this._ready()) return;
+        const t = this.ctx.currentTime;
+        [392, 523.25, 659.25, 783.99].forEach((f, i) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(f, t + i * 0.09);
+          gain.gain.setValueAtTime(0.14, t + i * 0.09);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + i * 0.09 + 0.35);
+          osc.connect(gain).connect(this.ctx.destination);
+          osc.start(t + i * 0.09);
+          osc.stop(t + i * 0.09 + 0.38);
+        });
+      }
+    }
+
+    /* =====================================================================
+     * 3. MEDIAPIPE VISION ENGINE (18fps Throttled Inference)
+     * ===================================================================== */
+    class VisionEngine {
+      constructor() {
+        this.gestureRecognizer = null;
+        this.faceLandmarker = null;
+        this.stream = null;
+        this.videoEl = null;
+        this.isLoaded = false;
+        this.isLoading = false;
+        this.isRunning = false;
+        this.intervalId = null;
+        this.lastVideoTime = -1;
+
+        // Head tracking state
+        this.axisMode = 'roll'; // 'roll' (left/right tilt) or 'pitch' (up/down)
+        this.neutralRoll = 0;
+        this.neutralPitch = 0;
+        this.rawRoll = 0;
+        this.rawPitch = 0;
+        this.smoothAngle = 0;
+        this.detectedLane = 1;
+
+        // Gesture debounce (3 consecutive frames)
+        this.holdGesture = 'None';
+        this.holdFrames = 0;
+        this.requiredFrames = 3;
+        this.minConfidence = 0.52;
+
+        // Latest detection payload
+        this.latest = {
+          gesture: 'None',
+          confidence: 0,
+          angle: 0,
+          lane: 1,
+          holdFrames: 0,
+          handLandmarks: null,
+          faceDetected: false
+        };
+
+        this.onFrame = null;
+        this.onConfirmedGesture = null;
+        this.onStatus = null;
+      }
+
+      async loadModels() {
+        if (this.isLoaded) return true;
+        if (this.isLoading) {
+          while (this.isLoading) await new Promise(r => setTimeout(r, 80));
+          return this.isLoaded;
+        }
+        this.isLoading = true;
+        this._emitStatus('MediaPipe AI 모델 로딩 중...');
+
+        try {
+          const visionMod = await import(`${MEDIAPIPE_BASE}/vision_bundle.mjs`);
+          const { FilesetResolver, GestureRecognizer, FaceLandmarker } = visionMod;
+          const wasmFileset = await FilesetResolver.forVisionTasks(`${MEDIAPIPE_BASE}/wasm`);
+
+          const createWithDelegate = async (delegate) => {
+            const [gRec, fLand] = await Promise.all([
+              GestureRecognizer.createFromOptions(wasmFileset, {
+                baseOptions: { modelAssetPath: GESTURE_MODEL_URL, delegate },
+                runningMode: 'VIDEO',
+                numHands: 1,
+                minHandDetectionConfidence: 0.45,
+                minHandPresenceConfidence: 0.45,
+                minTrackingConfidence: 0.45
+              }),
+              FaceLandmarker.createFromOptions(wasmFileset, {
+                baseOptions: { modelAssetPath: FACE_MODEL_URL, delegate },
+                runningMode: 'VIDEO',
+                numFaces: 1,
+                outputFaceBlendshapes: false,
+                outputFacialTransformationMatrixes: false
+              })
+            ]);
+            return { gRec, fLand };
+          };
+
+          let created;
+          try {
+            created = await createWithDelegate('GPU');
+          } catch (gpuErr) {
+            console.warn('GPU delegate fallback to CPU:', gpuErr);
+            created = await createWithDelegate('CPU');
+          }
+
+          this.gestureRecognizer = created.gRec;
+          this.faceLandmarker = created.fLand;
+          this.isLoaded = true;
+          this._emitStatus('AI 비전 준비 완료');
+          return true;
+        } catch (err) {
+          console.error('MediaPipe load error:', err);
+          this._emitStatus('AI 모델 로드 실패 (버튼 모드 가능)');
+          return false;
+        } finally {
+          this.isLoading = false;
+        }
+      }
+
+      async startCamera(videoEl) {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          this._emitStatus('카메라 미지원 브라우저');
+          return false;
+        }
+        try {
+          if (!this.stream) {
+            this.stream = await navigator.mediaDevices.getUserMedia({
+              video: {
+                facingMode: 'user',
+                width: { ideal: 320 },
+                height: { ideal: 240 },
+                frameRate: { ideal: 24, max: 30 }
+              },
+              audio: false
+            });
+          }
+          this.attachVideo(videoEl);
+          return true;
+        } catch (err) {
+          console.warn('Camera permission/init failed:', err);
+          this._emitStatus('카메라 권한 없음 (버튼 모드 전환 가능)');
+          return false;
+        }
+      }
+
+      attachVideo(videoEl) {
+        if (!videoEl || !this.stream) return;
+        if (this.videoEl && this.videoEl !== videoEl) {
+          this.videoEl.srcObject = null;
+        }
+        this.videoEl = videoEl;
+        if (videoEl.srcObject !== this.stream) {
+          videoEl.srcObject = this.stream;
+        }
+        videoEl.play().catch(() => {});
+      }
+
+      async start(videoEl) {
+        const camOk = await this.startCamera(videoEl);
+        if (!camOk) return false;
+        const modelOk = await this.loadModels();
+        if (!modelOk) return false;
+
+        this.stopInferenceOnly();
+        this.isRunning = true;
+        this.lastVideoTime = -1;
+        this._emitStatus('실시간 인식 중 (18fps)');
+
+        // Throttle AI inference to ~18fps (55ms interval) to avoid mobile overheating
+        this.intervalId = window.setInterval(() => this._step(), 55);
+        return true;
+      }
+
+      stopInferenceOnly() {
+        this.isRunning = false;
+        if (this.intervalId) {
+          clearInterval(this.intervalId);
+          this.intervalId = null;
+        }
+        this.holdGesture = 'None';
+        this.holdFrames = 0;
+      }
+
+      stopAll() {
+        this.stopInferenceOnly();
+        if (this.stream) {
+          this.stream.getTracks().forEach(track => track.stop());
+          this.stream = null;
+        }
+        if (this.videoEl) {
+          this.videoEl.srcObject = null;
+          this.videoEl = null;
+        }
+        this._emitStatus('카메라 꺼짐');
+      }
+
+      resetNeutral() {
+        this.neutralRoll = this.rawRoll;
+        this.neutralPitch = this.rawPitch;
+      }
+
+      toggleAxisMode() {
+        this.axisMode = this.axisMode === 'roll' ? 'pitch' : 'roll';
+        this.resetNeutral();
+        return this.axisMode;
+      }
+
+      _emitStatus(msg) {
+        if (this.onStatus) this.onStatus(msg);
+      }
+
+      _step() {
+        if (!this.isRunning || !this.videoEl || !this.isLoaded) return;
+        if (this.videoEl.readyState < 2) return;
+        if (this.videoEl.currentTime === this.lastVideoTime) return;
+        this.lastVideoTime = this.videoEl.currentTime;
+
+        const ts = performance.now();
+        let gestureName = 'None';
+        let confidence = 0;
+        let handLandmarks = null;
+        let faceDetected = false;
+
+        try {
+          const gRes = this.gestureRecognizer.recognizeForVideo(this.videoEl, ts);
+          if (gRes && gRes.gestures && gRes.gestures.length > 0 && gRes.gestures[0].length > 0) {
+            const top = gRes.gestures[0][0];
+            if (GESTURE_TO_SPELL[top.categoryName] && top.score >= this.minConfidence) {
+              gestureName = top.categoryName;
+              confidence = top.score;
+            }
+          }
+          if (gRes && gRes.landmarks && gRes.landmarks.length > 0) {
+            handLandmarks = gRes.landmarks[0];
+          }
+        } catch (e) {
+          // Safe guard against transient video timestamp issues
+        }
+
+        try {
+          const fRes = this.faceLandmarker.detectForVideo(this.videoEl, ts);
+          if (fRes && fRes.faceLandmarks && fRes.faceLandmarks.length > 0) {
+            faceDetected = true;
+            const lm = fRes.faceLandmarks[0];
+            const rightEyeOuter = lm[33];
+            const leftEyeOuter = lm[263];
+            const noseTip = lm[1];
+            const chin = lm[152];
+
+            // Negative sign maps user's left head tilt (mirrored left) to negative degrees
+            const rollDeg = -Math.atan2(
+              leftEyeOuter.y - rightEyeOuter.y,
+              leftEyeOuter.x - rightEyeOuter.x
+            ) * (180 / Math.PI);
+            this.rawRoll = rollDeg;
+
+            const eyeMidY = (rightEyeOuter.y + leftEyeOuter.y) * 0.5;
+            const faceH = Math.max(0.05, chin.y - eyeMidY);
+            const noseRatio = (noseTip.y - eyeMidY) / faceH; // ~0.42 neutral
+            const pitchDeg = (noseRatio - 0.42) * 90; // negative=up, positive=down
+            this.rawPitch = pitchDeg;
+
+            const targetAngle = this.axisMode === 'roll'
+              ? (this.rawRoll - this.neutralRoll)
+              : (this.rawPitch - this.neutralPitch);
+
+            this.smoothAngle = this.smoothAngle * 0.65 + targetAngle * 0.35;
+
+            // Hysteresis for stable 3-lane switching
+            const enterTh = this.axisMode === 'roll' ? 8.5 : 6.0;
+            const exitTh = this.axisMode === 'roll' ? 5.8 : 4.0;
+            if (this.detectedLane === 1) {
+              if (this.smoothAngle < -enterTh) this.detectedLane = 0;
+              else if (this.smoothAngle > enterTh) this.detectedLane = 2;
+            } else if (this.detectedLane === 0) {
+              if (this.smoothAngle > -exitTh) this.detectedLane = 1;
+            } else if (this.detectedLane === 2) {
+              if (this.smoothAngle < exitTh) this.detectedLane = 1;
+            }
+          }
+        } catch (e) {
+          // Ignore transient landmark errors
+        }
+
+        // Consecutive 3-frame hold debounce to prevent false triggers
+        if (gestureName !== 'None') {
+          if (gestureName === this.holdGesture) {
+            this.holdFrames = Math.min(this.requiredFrames + 1, this.holdFrames + 1);
+          } else {
+            this.holdGesture = gestureName;
+            this.holdFrames = 1;
+          }
+        } else {
+          this.holdGesture = 'None';
+          this.holdFrames = 0;
+        }
+
+        this.latest = {
+          gesture: gestureName,
+          confidence,
+          angle: this.smoothAngle,
+          lane: this.detectedLane,
+          holdFrames: this.holdFrames,
+          handLandmarks,
+          faceDetected
+        };
+
+        if (this.onFrame) this.onFrame(this.latest);
+        if (gestureName !== 'None' && this.holdFrames >= this.requiredFrames) {
+          if (this.onConfirmedGesture) this.onConfirmedGesture(gestureName, confidence);
+        }
+      }
+    }
+
+    /* =====================================================================
+     * 4. CALIBRATION VFX RENDERER (Preview Overlay)
+     * ===================================================================== */
+    class CalibrationFX {
+      constructor(canvas) {
+        this.canvas = canvas;
+        this.ctx = canvas.getContext('2d');
+        this.effects = [];
+        this.particles = [];
+        this.handLandmarks = null;
+        this.active = false;
+        this.lastTime = 0;
+      }
+
+      start() {
+        this.active = true;
+        this.lastTime = performance.now();
+        const tick = (now) => {
+          if (!this.active) return;
+          const dt = Math.min(0.05, (now - this.lastTime) / 1000);
+          this.lastTime = now;
+          this.render(dt);
+          requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+      }
+
+      stop() {
+        this.active = false;
+        this.effects = [];
+        this.particles = [];
+      }
+
+      triggerSpellPreview(spellId) {
+        const spell = SPELLS[spellId];
+        if (!spell) return;
+        this.effects.push({
+          type: spellId,
+          color: spell.color,
+          life: 0.75,
+          maxLife: 0.75
+        });
+        for (let i = 0; i < 24; i++) {
+          const ang = (Math.PI * 2 * i) / 24 + Math.random() * 0.3;
+          const spd = 70 + Math.random() * 140;
+          this.particles.push({
+            x: 0.5,
+            y: 0.5,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd,
+            color: spell.color,
+            size: 3 + Math.random() * 5,
+            life: 0.65,
+            maxLife: 0.65
+          });
+        }
+      }
+
+      render(dt) {
+        const rect = this.canvas.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = Math.max(1, Math.floor(rect.width * dpr));
+        const h = Math.max(1, Math.floor(rect.height * dpr));
+        if (this.canvas.width !== w || this.canvas.height !== h) {
+          this.canvas.width = w;
+          this.canvas.height = h;
+        }
+        const ctx = this.ctx;
+        ctx.clearRect(0, 0, w, h);
+
+        // Draw mirrored hand skeleton dots
+        if (this.handLandmarks) {
+          ctx.fillStyle = 'rgba(92, 225, 255, 0.9)';
+          for (const pt of this.handLandmarks) {
+            const x = (1 - pt.x) * w;
+            const y = pt.y * h;
+            ctx.beginPath();
+            ctx.arc(x, y, 3.2 * dpr, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        // Spell preview rings & bursts
+        for (let i = this.effects.length - 1; i >= 0; i--) {
+          const ef = this.effects[i];
+          ef.life -= dt;
+          if (ef.life <= 0) {
+            this.effects.splice(i, 1);
+            continue;
+          }
+          const p = 1 - ef.life / ef.maxLife;
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, 1 - p);
+          ctx.strokeStyle = ef.color;
+          ctx.lineWidth = 4 * dpr;
+          const cx = w * 0.5;
+          const cy = h * 0.5;
+          ctx.beginPath();
+          ctx.arc(cx, cy, (20 + p * Math.min(w, h) * 0.42), 0, Math.PI * 2);
+          ctx.stroke();
+
+          if (ef.type === 'lightning') {
+            ctx.beginPath();
+            ctx.moveTo(cx, 0);
+            for (let s = 1; s <= 6; s++) {
+              ctx.lineTo(cx + (Math.random() - 0.5) * 44 * dpr, (h / 6) * s);
+            }
+            ctx.stroke();
+          }
+
+          ctx.fillStyle = ef.color;
+          ctx.font = `900 ${Math.round(24 * dpr)}px sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.fillText(`${SPELLS[ef.type].icon} ${SPELLS[ef.type].name}!`, cx, cy - 10 * dpr - p * 35 * dpr);
+          ctx.restore();
+        }
+
+        // Particles
+        for (let i = this.particles.length - 1; i >= 0; i--) {
+          const pt = this.particles[i];
+          pt.life -= dt;
+          if (pt.life <= 0) {
+            this.particles.splice(i, 1);
+            continue;
+          }
+          pt.x += (pt.vx * dt) / Math.max(1, rect.width);
+          pt.y += (pt.vy * dt) / Math.max(1, rect.height);
+          ctx.save();
+          ctx.globalAlpha = pt.life / pt.maxLife;
+          ctx.fillStyle = pt.color;
+          ctx.beginPath();
+          ctx.arc(pt.x * w, pt.y * h, pt.size * dpr, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+    }
+
+    /* =====================================================================
+     * 5. 2D LINE DEFENSE GAME ENGINE (60fps Canvas)
+     * ===================================================================== */
+    class DefenseGame {
+      constructor(canvas, sound, uiCallbacks) {
+        this.canvas = canvas;
+        this.ctx = canvas.getContext('2d');
+        this.sound = sound;
+        this.ui = uiCallbacks;
+
+        this.running = false;
+        this.paused = false;
+        this.lastTime = 0;
+        this.elapsed = 0;
+
+        // Core state
+        this.maxHp = 500;
+        this.hp = 500;
+        this.mana = 20; // starts with small charge
+        this.score = 0;
+        this.kills = 0;
+        this.waveIndex = 0; // 0..4 (then endless 5+)
+        this.endlessMode = false;
+        this.activeLane = 1; // 0=top, 1=mid, 2=bot
+
+        // Cooldowns & buffs
+        this.cooldowns = { lightning: 0, ice: 0, fire: 0, shield: 0, meteor: 0 };
+        this.shieldTimer = 0;
+        this.castleFlash = 0;
+
+        // 0.25s Magic Circle Chant State (for motion gesture casts)
+        this.pendingCast = null; // { spellId, lane, timer, duration }
+
+        // Entities
+        this.enemies = [];
+        this.projectiles = [];
+        this.enemyArrows = [];
+        this.effects = [];
+        this.particles = [];
+        this.floatingTexts = [];
+        this.stars = Array.from({ length: 34 }, () => ({
+          x: Math.random(),
+          y: Math.random() * 0.28,
+          r: 0.8 + Math.random() * 1.6,
+          twinkle: Math.random() * Math.PI * 2
+        }));
+
+        // Wave spawner
+        this.waveSpawns = [];
+        this.waveTimer = 0;
+        this.waveBannerTimer = 0;
+        this.waveBannerText = '';
+        this.waveClearDelay = 0;
+
+        // Screen shake
+        this.shakeTime = 0;
+        this.shakeMag = 0;
+
+        // Gesture toast throttle
+        this.lastWarnTime = 0;
+      }
+
+      reset() {
+        this.hp = this.maxHp;
+        this.mana = 20;
+        this.score = 0;
+        this.kills = 0;
+        this.waveIndex = 0;
+        this.endlessMode = false;
+        this.activeLane = 1;
+        this.cooldowns = { lightning: 0, ice: 0, fire: 0, shield: 0, meteor: 0 };
+        this.shieldTimer = 0;
+        this.castleFlash = 0;
+        this.pendingCast = null;
+        this.enemies = [];
+        this.projectiles = [];
+        this.enemyArrows = [];
+        this.effects = [];
+        this.particles = [];
+        this.floatingTexts = [];
+        this.shakeTime = 0;
+        this.shakeMag = 0;
+        this.paused = false;
+
+        this._startWave(0);
+        this._syncHud();
+      }
+
+      start() {
+        this.running = true;
+        this.lastTime = performance.now();
+        const loop = (now) => {
+          if (!this.running) return;
+          const dt = Math.min(0.05, (now - this.lastTime) / 1000);
+          this.lastTime = now;
+          if (!this.paused) {
+            this.update(dt);
+          }
+          this.render();
+          requestAnimationFrame(loop);
+        };
+        requestAnimationFrame(loop);
+      }
+
+      stop() {
+        this.running = false;
+      }
+
+      setPaused(p) {
+        this.paused = p;
+      }
+
+      setLane(lane) {
+        const clamped = Math.max(0, Math.min(2, lane));
+        this.activeLane = clamped;
+      }
+
+      shiftLane(delta) {
+        this.setLane(this.activeLane + delta);
+      }
+
+      continueEndless() {
+        this.endlessMode = true;
+        this.hp = Math.min(this.maxHp, this.hp + 180);
+        this._startWave(this.waveIndex + 1);
+        this.paused = false;
+        this._syncHud();
+      }
+
+      _startWave(idx) {
+        this.waveIndex = idx;
+        this.waveTimer = 0;
+        this.waveClearDelay = 0;
+
+        if (idx < WAVES.length) {
+          const w = WAVES[idx];
+          this.waveSpawns = w.spawns.map(s => ({ ...s, spawned: false }));
+          this.waveBannerText = w.title;
+        } else {
+          // Endless scaling waves
+          const scale = idx - WAVES.length + 1;
+          const count = 14 + scale * 4;
+          const pool = ['dark_knight', 'berserker', 'archer', 'lich'];
+          const list = [];
+          for (let i = 0; i < count; i++) {
+            const type = pool[Math.floor(Math.random() * pool.length)];
+            list.push({
+              t: 0.7 + i * Math.max(0.55, 1.15 - scale * 0.08),
+              type,
+              lane: Math.floor(Math.random() * 3),
+              spawned: false,
+              hpScale: 1 + scale * 0.22
+            });
+          }
+          if ((idx + 1) % 3 === 0) {
+            list.push({ t: 4.5, type: 'pirate_captain', lane: 1, spawned: false, hpScale: 1 + scale * 0.28 });
+          }
+          this.waveSpawns = list;
+          this.waveBannerText = `WAVE ${idx + 1} · 무한 해골 침공`;
+        }
+        this.waveBannerTimer = 2.6;
+        this._syncHud();
+      }
+
+      _spawnEnemy(typeId, lane, xPos = 1.04, hpScale = 1) {
+        const tpl = ENEMY_TYPES[typeId];
+        if (!tpl) return;
+        const maxHp = Math.round(tpl.hp * hpScale);
+        this.enemies.push({
+          id: Math.random().toString(36).slice(2),
+          type: typeId,
+          lane,
+          x: xPos, // normalized 0 (castle wall) .. 1 (right edge)
+          hp: maxHp,
+          maxHp,
+          speed: tpl.speed,
+          atk: tpl.atk,
+          atkInterval: tpl.atkInterval,
+          atkCooldown: tpl.atkInterval * 0.4,
+          range: tpl.range,
+          size: tpl.size,
+          score: tpl.score,
+          mana: tpl.mana,
+          weakness: tpl.weakness || null,
+          isBoss: !!tpl.isBoss,
+          slowTimer: 0,
+          hitFlash: 0,
+          healCooldown: tpl.healInterval || 0,
+          summonCooldown: tpl.summonInterval || 0,
+          animPhase: Math.random() * Math.PI * 2
+        });
+      }
+
+      requestCast(spellId, fromGesture = false) {
+        if (!this.running || this.paused) return false;
+        const spell = SPELLS[spellId];
+        if (!spell) return false;
+
+        // If a gesture chant is already running, don't overwrite
+        if (fromGesture && this.pendingCast) return false;
+
+        if (spell.requiresFullMana && this.mana < 100) {
+          this._warn('마나가 100%일 때 메테오를 사용할 수 있습니다!');
+          return false;
+        }
+
+        if (this.cooldowns[spellId] > 0) {
+          if (!fromGesture) {
+            this._warn(`${spell.name} 재사용 대기 중 (${this.cooldowns[spellId].toFixed(1)}s)`);
+          }
+          return false;
+        }
+
+        if (fromGesture) {
+          // 0.25s Magic Circle Chant 연출 (masks motion recognition latency naturally)
+          this.pendingCast = {
+            spellId,
+            lane: this.activeLane,
+            timer: 0.25,
+            duration: 0.25
+          };
+          this.sound.playChant();
+          return true;
+        } else {
+          // Touch buttons & keyboard fire immediately
+          this._executeSpell(spellId, this.activeLane);
+          return true;
+        }
+      }
+
+      _warn(msg) {
+        const now = performance.now();
+        if (now - this.lastWarnTime < 900) return;
+        this.lastWarnTime = now;
+        this.ui.showToast(msg);
+      }
+
+      _executeSpell(spellId, lane) {
+        const spell = SPELLS[spellId];
+        if (!spell) return;
+
+        if (spell.requiresFullMana) {
+          if (this.mana < 100) return;
+          this.mana = 0;
+        }
+        this.cooldowns[spellId] = spell.cooldown;
+
+        if (spellId === 'lightning') {
+          this._castLightning(lane);
+        } else if (spellId === 'ice') {
+          this._castIce(lane);
+        } else if (spellId === 'fire') {
+          this._castFire(lane);
+        } else if (spellId === 'shield') {
+          this._castShield();
+        } else if (spellId === 'meteor') {
+          this._castMeteor();
+        }
+
+        if (spell.manaGain) {
+          this._addMana(spell.manaGain);
+        }
+        this._syncHud();
+      }
+
+      _castLightning(lane) {
+        this.sound.playLightning();
+        const laneEnemies = this.enemies
+          .filter(e => e.lane === lane && e.hp > 0)
+          .sort((a, b) => a.x - b.x);
+
+        const target = laneEnemies[0] || null;
+        const strikeX = target ? target.x : 0.45;
+
+        this.effects.push({
+          type: 'lightning_bolt',
+          x: strikeX,
+          lane,
+          life: 0.34,
+          maxLife: 0.34,
+          seed: Math.random() * 1000
+        });
+        this._addShake(0.18, 6);
+        this._spawnParticles(strikeX, lane, '#ffe047', 16, 1.1);
+
+        if (target) {
+          const isWeak = target.type === 'dark_knight';
+          const dmg = isWeak ? SPELLS.lightning.damage * 2 : SPELLS.lightning.damage;
+          this._damageEnemy(target, dmg, isWeak ? '#ffe047' : '#fff59d', isWeak ? '약점 2x!' : '');
+        } else {
+          this._spawnFloatingText(strikeX, lane, '⚡ MISS', '#94a3b8', 12);
+        }
+      }
+
+      _castIce(lane) {
+        this.sound.playIce();
+        this.projectiles.push({
+          type: 'ice_lance',
+          lane,
+          x: 0.02,
+          speed: 1.55,
+          hitIds: new Set(),
+          life: 1.0
+        });
+        this.effects.push({
+          type: 'frost_wave',
+          lane,
+          x: 0.04,
+          life: 0.45,
+          maxLife: 0.45
+        });
+      }
+
+      _castFire(lane) {
+        this.sound.playFireCast();
+        this.projectiles.push({
+          type: 'fireball',
+          lane,
+          x: 0.02,
+          speed: 1.18,
+          life: 1.2
+        });
+      }
+
+      _explodeFireball(x, lane) {
+        this.sound.playExplosion(false);
+        this._addShake(0.24, 9);
+        this.effects.push({
+          type: 'fire_explosion',
+          x,
+          lane,
+          radius: SPELLS.fire.aoeRadius,
+          life: 0.48,
+          maxLife: 0.48
+        });
+        this._spawnParticles(x, lane, '#ff6b35', 26, 1.4);
+        this._spawnParticles(x, lane, '#fde047', 12, 0.9);
+
+        for (const e of this.enemies) {
+          if (e.hp <= 0) continue;
+          const dx = Math.abs(e.x - x);
+          const laneDiff = Math.abs(e.lane - lane);
+          const hitMain = laneDiff === 0 && dx <= SPELLS.fire.aoeRadius;
+          const hitSplash = laneDiff === 1 && dx <= SPELLS.fire.aoeRadius * 0.62;
+          if (hitMain || hitSplash) {
+            const isCounter = (e.type === 'archer' || e.type === 'lich');
+            let dmg = SPELLS.fire.damage * (hitSplash ? 0.65 : 1.0);
+            if (isCounter) dmg = Math.round(dmg * 1.45);
+            this._damageEnemy(e, Math.round(dmg), isCounter ? '#ff8a4c' : '#ff6b35', isCounter ? '특효!' : '');
+          }
+        }
+      }
+
+      _castShield() {
+        this.sound.playShield();
+        this.shieldTimer = SPELLS.shield.duration;
+        this._addShake(0.22, 7);
+        this.effects.push({
+          type: 'shield_pulse',
+          life: 0.45,
+          maxLife: 0.45
+        });
+
+        // Destroy incoming arrows & knock back nearby enemies across all lanes
+        this.enemyArrows = [];
+        for (const e of this.enemies) {
+          if (e.hp <= 0) continue;
+          if (e.x < 0.34) {
+            const kb = e.isBoss ? SPELLS.shield.knockbackDist * 0.42 : SPELLS.shield.knockbackDist;
+            e.x = Math.min(0.95, e.x + kb);
+            this._damageEnemy(e, SPELLS.shield.damage, '#4ef2a1', '밀침!');
+            this._spawnParticles(e.x, e.lane, '#4ef2a1', 8, 0.8);
+          }
+        }
+      }
+
+      _castMeteor() {
+        this.sound.playMeteor();
+        this._addShake(0.65, 16);
+        this.effects.push({
+          type: 'meteor_storm',
+          life: 1.05,
+          maxLife: 1.05,
+          meteors: Array.from({ length: 7 }, (_, i) => ({
+            lane: i % 3,
+            targetX: 0.16 + (i / 6) * 0.72 + (Math.random() - 0.5) * 0.08,
+            delay: i * 0.06
+          }))
+        });
+
+        for (let lane = 0; lane < 3; lane++) {
+          this._spawnParticles(0.45, lane, '#d966ff', 16, 1.5);
+          this._spawnParticles(0.65, lane, '#ff6b35', 14, 1.5);
+        }
+
+        for (const e of this.enemies) {
+          if (e.hp <= 0) continue;
+          this._damageEnemy(e, SPELLS.meteor.damage, '#f0abfc', 'METEOR!');
+        }
+      }
+
+      _damageEnemy(enemy, amount, color = '#ffffff', tag = '') {
+        enemy.hp -= amount;
+        enemy.hitFlash = 0.14;
+        const label = tag ? `${amount} ${tag}` : `${amount}`;
+        this._spawnFloatingText(enemy.x, enemy.lane, label, color, tag ? 15 : 13);
+
+        if (enemy.hp <= 0) {
+          this.kills++;
+          this.score += enemy.score;
+          this._addMana(enemy.mana);
+          this._spawnParticles(enemy.x, enemy.lane, '#e2e8f0', 14, 1.0);
+          if (enemy.isBoss) {
+            this.sound.playExplosion(true);
+            this._addShake(0.55, 14);
+            this._spawnParticles(enemy.x, enemy.lane, '#fbbf24', 32, 1.6);
+          }
+        }
+      }
+
+      _addMana(amount) {
+        const wasReady = this.mana >= 100;
+        this.mana = Math.min(100, this.mana + amount);
+        if (!wasReady && this.mana >= 100) {
+          this.sound.playVerifySuccess();
+          this.ui.showToast('☄️ 마나 100%! 엄지 척(👍) 또는 [5]로 메테오 발동!');
+        }
+      }
+
+      _addShake(duration, mag) {
+        this.shakeTime = Math.max(this.shakeTime, duration);
+        this.shakeMag = Math.max(this.shakeMag, mag);
+      }
+
+      _spawnParticles(x, lane, color, count, power = 1) {
+        for (let i = 0; i < count; i++) {
+          const ang = Math.random() * Math.PI * 2;
+          const spd = (0.06 + Math.random() * 0.22) * power;
+          this.particles.push({
+            x,
+            lane,
+            oy: (Math.random() - 0.5) * 18,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd * 240,
+            color,
+            size: 2.5 + Math.random() * 4,
+            life: 0.35 + Math.random() * 0.35,
+            maxLife: 0.7
+          });
+        }
+      }
+
+      _spawnFloatingText(x, lane, text, color, size = 13) {
+        this.floatingTexts.push({
+          x,
+          lane,
+          oy: -24,
+          text,
+          color,
+          size,
+          life: 0.85,
+          maxLife: 0.85
+        });
+      }
+
+      update(dt) {
+        this.elapsed += dt;
+
+        // Passive slight mana regeneration
+        if (this.mana < 100) {
+          this.mana = Math.min(100, this.mana + dt * 1.4);
+        }
+
+        // Cooldowns & timers
+        for (const k of Object.keys(this.cooldowns)) {
+          if (this.cooldowns[k] > 0) this.cooldowns[k] = Math.max(0, this.cooldowns[k] - dt);
+        }
+        if (this.shieldTimer > 0) this.shieldTimer = Math.max(0, this.shieldTimer - dt);
+        if (this.castleFlash > 0) this.castleFlash = Math.max(0, this.castleFlash - dt);
+        if (this.waveBannerTimer > 0) this.waveBannerTimer = Math.max(0, this.waveBannerTimer - dt);
+        if (this.shakeTime > 0) {
+          this.shakeTime = Math.max(0, this.shakeTime - dt);
+          if (this.shakeTime === 0) this.shakeMag = 0;
+        }
+
+        // Pending 0.25s gesture chant
+        if (this.pendingCast) {
+          this.pendingCast.timer -= dt;
+          if (this.pendingCast.timer <= 0) {
+            const { spellId, lane } = this.pendingCast;
+            this.pendingCast = null;
+            this._executeSpell(spellId, lane);
+          }
+        }
+
+        // Wave Spawner
+        this.waveTimer += dt;
+        let allSpawned = true;
+        for (const sp of this.waveSpawns) {
+          if (!sp.spawned) {
+            if (this.waveTimer >= sp.t) {
+              sp.spawned = true;
+              this._spawnEnemy(sp.type, sp.lane, 1.03, sp.hpScale || 1);
+            } else {
+              allSpawned = false;
+            }
+          }
+        }
+
+        // Update Player Projectiles
+        for (let i = this.projectiles.length - 1; i >= 0; i--) {
+          const p = this.projectiles[i];
+          p.x += p.speed * dt;
+          p.life -= dt;
+
+          if (p.type === 'ice_lance') {
+            this._spawnParticles(p.x, p.lane, '#5ce1ff', 1, 0.45);
+            for (const e of this.enemies) {
+              if (e.hp > 0 && e.lane === p.lane && !p.hitIds.has(e.id) && Math.abs(e.x - p.x) < 0.055) {
+                p.hitIds.add(e.id);
+                e.slowTimer = SPELLS.ice.slowDuration;
+                const isBerserker = e.type === 'berserker';
+                const dmg = isBerserker ? Math.round(SPELLS.ice.damage * 1.55) : SPELLS.ice.damage;
+                this._damageEnemy(e, dmg, '#5ce1ff', isBerserker ? '빙결 카운터!' : '감속 50%');
+                this._spawnParticles(e.x, e.lane, '#bae6fd', 10, 0.8);
+              }
+            }
+            if (p.x > 1.08 || p.life <= 0) this.projectiles.splice(i, 1);
+          } else if (p.type === 'fireball') {
+            this._spawnParticles(p.x, p.lane, '#ff6b35', 2, 0.5);
+            let hit = false;
+            for (const e of this.enemies) {
+              if (e.hp > 0 && e.lane === p.lane && Math.abs(e.x - p.x) < 0.055) {
+                hit = true;
+                break;
+              }
+            }
+            if (hit || p.x >= 0.94 || p.life <= 0) {
+              this._explodeFireball(Math.min(0.94, p.x), p.lane);
+              this.projectiles.splice(i, 1);
+            }
+          }
+        }
+
+        // Update Enemy Arrows
+        for (let i = this.enemyArrows.length - 1; i >= 0; i--) {
+          const a = this.enemyArrows[i];
+          a.x -= a.speed * dt;
+          if (a.x <= 0.02) {
+            this._hitCastle(a.atk, a.lane);
+            this.enemyArrows.splice(i, 1);
+          }
+        }
+
+        // Update Enemies
+        for (let i = this.enemies.length - 1; i >= 0; i--) {
+          const e = this.enemies[i];
+          if (e.hp <= 0) {
+            this.enemies.splice(i, 1);
+            continue;
+          }
+
+          e.animPhase += dt * (e.slowTimer > 0 ? 3.5 : 7.0);
+          if (e.slowTimer > 0) e.slowTimer = Math.max(0, e.slowTimer - dt);
+          if (e.hitFlash > 0) e.hitFlash = Math.max(0, e.hitFlash - dt);
+
+          const moveSpeed = e.speed * (e.slowTimer > 0 ? SPELLS.ice.slowFactor : 1.0);
+
+          // Lich healing aura
+          if (e.type === 'lich') {
+            e.healCooldown -= dt;
+            if (e.healCooldown <= 0) {
+              e.healCooldown = ENEMY_TYPES.lich.healInterval;
+              let healedAny = false;
+              for (const ally of this.enemies) {
+                if (ally.hp > 0 && ally.hp < ally.maxHp && Math.abs(ally.x - e.x) <= ENEMY_TYPES.lich.healRadius) {
+                  const healAmt = Math.min(ally.maxHp - ally.hp, ENEMY_TYPES.lich.healAmount);
+                  ally.hp += healAmt;
+                  this._spawnFloatingText(ally.x, ally.lane, `+${healAmt}`, '#4ade80', 12);
+                  healedAny = true;
+                }
+              }
+              if (healedAny) {
+                this.sound.playHeal();
+                this.effects.push({ type: 'heal_pulse', x: e.x, lane: e.lane, life: 0.48, maxLife: 0.48 });
+              }
+            }
+          }
+
+          // Boss Pirate Captain summons minions
+          if (e.isBoss) {
+            e.summonCooldown -= dt;
+            if (e.summonCooldown <= 0) {
+              e.summonCooldown = ENEMY_TYPES.pirate_captain.summonInterval;
+              const sumLane = Math.floor(Math.random() * 3);
+              const sumType = Math.random() < 0.55 ? 'berserker' : 'archer';
+              this._spawnEnemy(sumType, sumLane, Math.min(0.98, e.x + 0.08));
+              this._spawnFloatingText(e.x, e.lane, '🏴‍☠️ 해골 소환!', '#fbbf24', 14);
+            }
+          }
+
+          if (e.x > e.range) {
+            e.x = Math.max(e.range, e.x - moveSpeed * dt);
+          } else {
+            e.atkCooldown -= dt;
+            if (e.atkCooldown <= 0) {
+              e.atkCooldown = e.atkInterval * (e.slowTimer > 0 ? 1.45 : 1.0);
+              if (e.type === 'archer' || e.type === 'lich') {
+                this.enemyArrows.push({
+                  x: e.x - 0.02,
+                  lane: e.lane,
+                  speed: e.type === 'archer' ? 0.56 : 0.44,
+                  atk: e.atk,
+                  color: e.type === 'lich' ? '#c084fc' : '#f8fafc'
+                });
+              } else {
+                this._hitCastle(e.atk, e.lane);
+              }
+            }
+          }
+        }
+
+        // Update VFX
+        for (let i = this.effects.length - 1; i >= 0; i--) {
+          this.effects[i].life -= dt;
+          if (this.effects[i].life <= 0) this.effects.splice(i, 1);
+        }
+
+        for (let i = this.particles.length - 1; i >= 0; i--) {
+          const pt = this.particles[i];
+          pt.life -= dt;
+          pt.x += pt.vx * dt;
+          pt.oy += pt.vy * dt;
+          pt.vy += 180 * dt;
+          if (pt.life <= 0) this.particles.splice(i, 1);
+        }
+
+        for (let i = this.floatingTexts.length - 1; i >= 0; i--) {
+          const ft = this.floatingTexts[i];
+          ft.life -= dt;
+          ft.oy -= 36 * dt;
+          if (ft.life <= 0) this.floatingTexts.splice(i, 1);
+        }
+
+        // Check Wave Clear
+        if (allSpawned && this.enemies.length === 0) {
+          if (this.waveClearDelay === 0) {
+            this.sound.playWaveClear();
+            this.score += 250 * (this.waveIndex + 1);
+            if (this.waveIndex === WAVES.length - 1 && !this.endlessMode) {
+              this.paused = true;
+              this._syncHud();
+              this.ui.onVictory({ wave: this.waveIndex + 1, kills: this.kills, score: this.score });
+              return;
+            }
+          }
+          this.waveClearDelay += dt;
+          if (this.waveClearDelay >= 2.0) {
+            this._startWave(this.waveIndex + 1);
+          }
+        }
+
+        this._syncHud();
+      }
+
+      _hitCastle(dmg, lane) {
+        if (this.shieldTimer > 0) {
+          this.sound.playCastleHit(true);
+          this._spawnFloatingText(0.02, lane, '🛡️ BLOCK', '#4ef2a1', 13);
+          return;
+        }
+        this.hp = Math.max(0, this.hp - dmg);
+        this.castleFlash = 0.25;
+        this._addShake(0.16, 7);
+        this.sound.playCastleHit(false);
+        this._spawnFloatingText(0.02, lane, `-${dmg}`, '#ff4d6d', 15);
+
+        if (this.hp <= 0) {
+          this.paused = true;
+          this._syncHud();
+          this.ui.onGameOver({ wave: this.waveIndex + 1, kills: this.kills, score: this.score });
+        }
+      }
+
+      _syncHud() {
+        const boss = this.enemies.find(e => e.isBoss);
+        this.ui.updateHud({
+          hp: this.hp,
+          maxHp: this.maxHp,
+          mana: this.mana,
+          wave: this.waveIndex + 1,
+          totalWaves: this.endlessMode ? '∞' : WAVES.length,
+          score: this.score,
+          cooldowns: this.cooldowns,
+          boss: boss ? { hp: Math.max(0, Math.ceil(boss.hp)), maxHp: boss.maxHp } : null
+        });
+      }
+
+      /* -------------------- RENDERING -------------------- */
+      _getLayout(w, h) {
+        const skyH = h * 0.23;
+        const fieldH = h - skyH;
+        const laneH = fieldH / 3;
+        const castleW = Math.max(76, Math.min(130, w * 0.165));
+        const fieldStartX = castleW;
+        const fieldW = Math.max(100, w - fieldStartX - 10);
+        return { w, h, skyH, fieldH, laneH, castleW, fieldStartX, fieldW };
+      }
+
+      laneFromCanvasY(clientY) {
+        const rect = this.canvas.getBoundingClientRect();
+        const y = clientY - rect.top;
+        const skyH = rect.height * 0.23;
+        if (y < skyH) return 0;
+        const laneH = (rect.height - skyH) / 3;
+        return Math.max(0, Math.min(2, Math.floor((y - skyH) / laneH)));
+      }
+
+      render() {
+        const rect = this.canvas.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = Math.max(1, Math.floor(rect.width * dpr));
+        const h = Math.max(1, Math.floor(rect.height * dpr));
+        if (this.canvas.width !== w || this.canvas.height !== h) {
+          this.canvas.width = w;
+          this.canvas.height = h;
+        }
+
+        const ctx = this.ctx;
+        ctx.save();
+        ctx.scale(dpr, dpr);
+        const cw = rect.width;
+        const ch = rect.height;
+
+        // Screen shake offset
+        if (this.shakeTime > 0) {
+          const sx = (Math.random() - 0.5) * this.shakeMag * 2;
+          const sy = (Math.random() - 0.5) * this.shakeMag * 2;
+          ctx.translate(sx, sy);
+        }
+
+        const L = this._getLayout(cw, ch);
+        const laneY = (lane) => L.skyH + L.laneH * (lane + 0.56);
+        const worldX = (nx) => L.fieldStartX + nx * L.fieldW;
+
+        this._drawSkyAndMoon(ctx, L);
+        this._drawLanes(ctx, L);
+        this._drawCastle(ctx, L, laneY);
+
+        // Pending 0.25s Magic Circle Chant Effect
+        if (this.pendingCast) {
+          this._drawMagicCircle(ctx, L.fieldStartX + 18, laneY(this.pendingCast.lane), this.pendingCast);
+        }
+
+        // Enemies (sorted top lane to bottom lane)
+        const sortedEnemies = [...this.enemies].sort((a, b) => a.lane - b.lane || a.x - b.x);
+        for (const e of sortedEnemies) {
+          this._drawEnemy(ctx, e, worldX(e.x), laneY(e.lane), L.laneH);
+        }
+
+        // Projectiles & Enemy Arrows
+        this._drawProjectiles(ctx, worldX, laneY);
+        this._drawEnemyArrows(ctx, worldX, laneY);
+
+        // Active Shield Dome
+        if (this.shieldTimer > 0) {
+          this._drawShieldDome(ctx, L);
+        }
+
+        // Spell Effects
+        this._drawEffects(ctx, L, worldX, laneY);
+
+        // Particles
+        for (const pt of this.particles) {
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
+          ctx.fillStyle = pt.color;
+          ctx.beginPath();
+          ctx.arc(worldX(pt.x), laneY(pt.lane) + pt.oy, pt.size, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // Floating Damage/Status Text
+        for (const ft of this.floatingTexts) {
+          ctx.save();
+          ctx.globalAlpha = Math.min(1, ft.life / ft.maxLife * 1.4);
+          ctx.font = `900 ${ft.size}px 'Pretendard', sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.lineWidth = 3;
+          ctx.strokeStyle = 'rgba(0,0,0,0.85)';
+          const tx = worldX(ft.x);
+          const ty = laneY(ft.lane) + ft.oy;
+          ctx.strokeText(ft.text, tx, ty);
+          ctx.fillStyle = ft.color;
+          ctx.fillText(ft.text, tx, ty);
+          ctx.restore();
+        }
+
+        // Wave Announcement Banner
+        if (this.waveBannerTimer > 0) {
+          const alpha = Math.min(1, this.waveBannerTimer * 1.4);
+          ctx.save();
+          ctx.globalAlpha = alpha;
+          const bw = Math.min(340, cw * 0.8);
+          const bh = 42;
+          const bx = (cw - bw) / 2;
+          const by = L.skyH + 14;
+          ctx.fillStyle = 'rgba(10, 14, 30, 0.86)';
+          ctx.strokeStyle = 'rgba(92, 225, 255, 0.65)';
+          ctx.lineWidth = 1.5;
+          this._roundRect(ctx, bx, by, bw, bh, 12);
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = '#ffffff';
+          ctx.font = '800 15px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(this.waveBannerText, cw / 2, by + bh / 2);
+          ctx.restore();
+        }
+
+        ctx.restore();
+      }
+
+      _drawSkyAndMoon(ctx, L) {
+        const skyGrad = ctx.createLinearGradient(0, 0, 0, L.skyH + 16);
+        skyGrad.addColorStop(0, '#070b1a');
+        skyGrad.addColorStop(1, '#192242');
+        ctx.fillStyle = skyGrad;
+        ctx.fillRect(0, 0, L.w, L.skyH + 10);
+
+        // Stars
+        for (const s of this.stars) {
+          const a = 0.4 + 0.55 * Math.sin(this.elapsed * 2.3 + s.twinkle);
+          ctx.fillStyle = `rgba(220, 235, 255, ${a.toFixed(2)})`;
+          ctx.beginPath();
+          ctx.arc(s.x * L.w, s.y * L.h, s.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Glowing Moon
+        const mx = L.w * 0.78;
+        const my = L.skyH * 0.46;
+        const mr = Math.min(26, L.skyH * 0.28);
+        const moonGlow = ctx.createRadialGradient(mx, my, mr * 0.2, mx, my, mr * 2.5);
+        moonGlow.addColorStop(0, 'rgba(224, 242, 254, 0.42)');
+        moonGlow.addColorStop(1, 'rgba(224, 242, 254, 0)');
+        ctx.fillStyle = moonGlow;
+        ctx.beginPath();
+        ctx.arc(mx, my, mr * 2.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#e0f2fe';
+        ctx.beginPath();
+        ctx.arc(mx, my, mr, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Distant mountain silhouettes
+        ctx.fillStyle = '#0e152b';
+        ctx.beginPath();
+        ctx.moveTo(0, L.skyH);
+        ctx.lineTo(L.w * 0.18, L.skyH * 0.58);
+        ctx.lineTo(L.w * 0.36, L.skyH * 0.85);
+        ctx.lineTo(L.w * 0.58, L.skyH * 0.48);
+        ctx.lineTo(L.w * 0.76, L.skyH * 0.82);
+        ctx.lineTo(L.w * 0.92, L.skyH * 0.56);
+        ctx.lineTo(L.w, L.skyH * 0.78);
+        ctx.lineTo(L.w, L.skyH + 4);
+        ctx.lineTo(0, L.skyH + 4);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      _drawLanes(ctx, L) {
+        const laneColors = ['#182038', '#141c32', '#10172a'];
+        const laneNames = ['1 · 상단', '2 · 중단', '3 · 하단'];
+
+        for (let i = 0; i < 3; i++) {
+          const y = L.skyH + i * L.laneH;
+          ctx.fillStyle = laneColors[i];
+          ctx.fillRect(0, y, L.w, L.laneH);
+
+          // Stone tile hints
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.025)';
+          const tileW = 48;
+          for (let tx = L.fieldStartX + (i % 2) * 24; tx < L.w; tx += tileW * 2) {
+            ctx.fillRect(tx, y + 6, tileW, L.laneH - 12);
+          }
+
+          // Active aimed lane highlight
+          if (i === this.activeLane) {
+            const hl = ctx.createLinearGradient(L.fieldStartX, y, L.w, y);
+            hl.addColorStop(0, 'rgba(92, 225, 255, 0.24)');
+            hl.addColorStop(0.55, 'rgba(92, 225, 255, 0.09)');
+            hl.addColorStop(1, 'rgba(92, 225, 255, 0.02)');
+            ctx.fillStyle = hl;
+            ctx.fillRect(L.fieldStartX, y, L.w - L.fieldStartX, L.laneH);
+
+            // Aiming guide dashed line
+            ctx.save();
+            ctx.strokeStyle = 'rgba(92, 225, 255, 0.45)';
+            ctx.setLineDash([8, 8]);
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(L.fieldStartX + 8, y + L.laneH * 0.56);
+            ctx.lineTo(L.w - 8, y + L.laneH * 0.56);
+            ctx.stroke();
+            ctx.restore();
+
+            // Aiming reticle arrow at lane entrance
+            const ay = y + L.laneH * 0.56;
+            ctx.fillStyle = '#5ce1ff';
+            ctx.beginPath();
+            ctx.moveTo(L.fieldStartX + 16, ay);
+            ctx.lineTo(L.fieldStartX + 4, ay - 7);
+            ctx.lineTo(L.fieldStartX + 4, ay + 7);
+            ctx.closePath();
+            ctx.fill();
+          }
+
+          // Lane divider
+          ctx.strokeStyle = 'rgba(148, 163, 184, 0.2)';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(0, y);
+          ctx.lineTo(L.w, y);
+          ctx.stroke();
+
+          // Subtle lane label on right
+          ctx.fillStyle = i === this.activeLane ? 'rgba(92, 225, 255, 0.85)' : 'rgba(148, 163, 184, 0.35)';
+          ctx.font = '700 10px sans-serif';
+          ctx.textAlign = 'right';
+          ctx.fillText(laneNames[i], L.w - 8, y + 14);
+        }
+      }
+
+      _drawCastle(ctx, L, laneY) {
+        const x = 0;
+        const y = L.skyH - 22;
+        const w = L.castleW;
+        const h = L.fieldH + 22;
+
+        // Castle main wall
+        const wallGrad = ctx.createLinearGradient(0, y, w, y);
+        wallGrad.addColorStop(0, '#1e293b');
+        wallGrad.addColorStop(0.75, '#334155');
+        wallGrad.addColorStop(1, '#475569');
+        ctx.fillStyle = this.castleFlash > 0 ? '#7f1d1d' : wallGrad;
+        ctx.fillRect(x, y, w, h);
+
+        // Stone brick lines
+        ctx.strokeStyle = 'rgba(15, 23, 42, 0.55)';
+        ctx.lineWidth = 1.2;
+        for (let by = y + 16; by < y + h; by += 18) {
+          ctx.beginPath();
+          ctx.moveTo(0, by);
+          ctx.lineTo(w, by);
+          ctx.stroke();
+        }
+
+        // Battlements on top
+        const merlonW = w / 5;
+        ctx.fillStyle = '#475569';
+        for (let i = 0; i < 5; i += 2) {
+          ctx.fillRect(i * merlonW, y - 10, merlonW, 12);
+        }
+
+        // Right fortified border
+        ctx.fillStyle = '#64748b';
+        ctx.fillRect(w - 5, y, 5, h);
+
+        // Glowing torches on castle wall
+        for (let lane = 0; lane < 3; lane++) {
+          const ty = L.skyH + lane * L.laneH + 14;
+          const flicker = 0.8 + Math.sin(this.elapsed * 14 + lane * 2) * 0.2;
+          const tg = ctx.createRadialGradient(w - 14, ty, 1, w - 14, ty, 16 * flicker);
+          tg.addColorStop(0, 'rgba(255, 220, 100, 0.95)');
+          tg.addColorStop(0.5, 'rgba(255, 110, 40, 0.45)');
+          tg.addColorStop(1, 'rgba(255, 110, 40, 0)');
+          ctx.fillStyle = tg;
+          ctx.beginPath();
+          ctx.arc(w - 14, ty, 16 * flicker, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Wizard Defender standing at the aimed lane
+        const wy = laneY(this.activeLane);
+        const wx = w * 0.48;
+        ctx.save();
+        ctx.translate(wx, wy);
+
+        // Wizard robe
+        ctx.fillStyle = '#3b82f6';
+        ctx.beginPath();
+        ctx.moveTo(-12, 16);
+        ctx.lineTo(12, 16);
+        ctx.lineTo(7, -8);
+        ctx.lineTo(-7, -8);
+        ctx.closePath();
+        ctx.fill();
+
+        // Wizard head
+        ctx.fillStyle = '#fde68a';
+        ctx.beginPath();
+        ctx.arc(0, -13, 6.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Wizard pointed hat
+        ctx.fillStyle = '#1d4ed8';
+        ctx.beginPath();
+        ctx.moveTo(-11, -17);
+        ctx.lineTo(11, -17);
+        ctx.lineTo(0, -33);
+        ctx.closePath();
+        ctx.fill();
+
+        // Magic Staff + glowing orb
+        ctx.strokeStyle = '#92400e';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(10, 14);
+        ctx.lineTo(14, -18);
+        ctx.stroke();
+
+        const orbColor = this.pendingCast ? SPELLS[this.pendingCast.spellId].color : '#5ce1ff';
+        ctx.fillStyle = orbColor;
+        ctx.shadowColor = orbColor;
+        ctx.shadowBlur = 12;
+        ctx.beginPath();
+        ctx.arc(14, -20, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      _drawMagicCircle(ctx, x, y, cast) {
+        const spell = SPELLS[cast.spellId];
+        const p = 1 - cast.timer / cast.duration;
+        const r = 16 + p * 18;
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(p * Math.PI * 2);
+        ctx.strokeStyle = spell.color;
+        ctx.shadowColor = spell.color;
+        ctx.shadowBlur = 14;
+        ctx.lineWidth = 2.2;
+
+        ctx.beginPath();
+        ctx.arc(0, 0, r, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Inner hexagram triangle
+        ctx.beginPath();
+        for (let i = 0; i < 3; i++) {
+          const a = (i * Math.PI * 2) / 3;
+          const px = Math.cos(a) * r * 0.82;
+          const py = Math.sin(a) * r * 0.82;
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      _drawEnemy(ctx, e, x, y, laneH) {
+        const baseScale = Math.max(0.7, Math.min(1.15, laneH / 92)) * e.size;
+        const bob = Math.sin(e.animPhase) * 3 * baseScale;
+
+        ctx.save();
+        ctx.translate(x, y + bob);
+        ctx.scale(baseScale, baseScale);
+
+        // Ground shadow
+        ctx.fillStyle = 'rgba(0,0,0,0.42)';
+        ctx.beginPath();
+        ctx.ellipse(0, 20 - bob / baseScale, 15, 5, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Slowed frost aura
+        if (e.slowTimer > 0) {
+          ctx.fillStyle = 'rgba(92, 225, 255, 0.25)';
+          ctx.beginPath();
+          ctx.arc(0, 0, 22, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        const hitWhite = e.hitFlash > 0;
+        const bone = hitWhite ? '#ffffff' : (e.slowTimer > 0 ? '#bae6fd' : '#e2e8f0');
+
+        // Body per enemy archetype
+        if (e.type === 'dark_knight') {
+          // Heavy Dark Armor
+          ctx.fillStyle = hitWhite ? '#fff' : '#1e293b';
+          ctx.fillRect(-12, -4, 24, 22);
+          // Shield
+          ctx.fillStyle = hitWhite ? '#fff' : '#475569';
+          ctx.strokeStyle = '#94a3b8';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(-18, -4);
+          ctx.lineTo(-8, -4);
+          ctx.lineTo(-8, 12);
+          ctx.lineTo(-13, 18);
+          ctx.lineTo(-18, 12);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+          // Greatsword
+          ctx.fillStyle = '#cbd5e1';
+          ctx.fillRect(10, -18, 4, 26);
+          // Skull + horned helm
+          ctx.fillStyle = bone;
+          ctx.beginPath();
+          ctx.arc(0, -12, 9, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#0f172a';
+          ctx.fillRect(-10, -22, 20, 8);
+          ctx.fillStyle = '#facc15'; // glowing eyes
+          ctx.fillRect(-5, -13, 3, 3);
+          ctx.fillRect(2, -13, 3, 3);
+        } else if (e.type === 'berserker') {
+          // Fast Dual-Axe Skeleton
+          ctx.fillStyle = hitWhite ? '#fff' : '#7f1d1d';
+          ctx.fillRect(-9, -3, 18, 20);
+          // Axes
+          ctx.strokeStyle = '#ef4444';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(-16, -12);
+          ctx.lineTo(-8, 4);
+          ctx.moveTo(14, -10);
+          ctx.lineTo(8, 4);
+          ctx.stroke();
+          // Skull + red headband
+          ctx.fillStyle = bone;
+          ctx.beginPath();
+          ctx.arc(0, -12, 8.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#ef4444';
+          ctx.fillRect(-9, -18, 18, 4);
+          ctx.fillStyle = '#ff2a55';
+          ctx.fillRect(-4, -12, 3, 3);
+          ctx.fillRect(2, -12, 3, 3);
+        } else if (e.type === 'archer') {
+          // Hooded Skeleton Archer
+          ctx.fillStyle = hitWhite ? '#fff' : '#14532d';
+          ctx.fillRect(-9, -3, 18, 20);
+          // Bow
+          ctx.strokeStyle = '#d97706';
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.arc(-11, 2, 12, Math.PI * 0.55, Math.PI * 1.45);
+          ctx.stroke();
+          // Skull + hood
+          ctx.fillStyle = bone;
+          ctx.beginPath();
+          ctx.arc(0, -11, 8, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#166534';
+          ctx.beginPath();
+          ctx.arc(0, -13, 9.5, Math.PI, 0);
+          ctx.fill();
+          ctx.fillStyle = '#0f172a';
+          ctx.fillRect(-4, -12, 2.5, 2.5);
+          ctx.fillRect(1.5, -12, 2.5, 2.5);
+        } else if (e.type === 'lich') {
+          // Floating Necromancer Lich
+          ctx.fillStyle = hitWhite ? '#fff' : '#581c87';
+          ctx.beginPath();
+          ctx.moveTo(-12, 18);
+          ctx.lineTo(12, 18);
+          ctx.lineTo(8, -6);
+          ctx.lineTo(-8, -6);
+          ctx.closePath();
+          ctx.fill();
+          // Healing staff
+          ctx.strokeStyle = '#a855f7';
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.moveTo(-13, 14);
+          ctx.lineTo(-13, -18);
+          ctx.stroke();
+          ctx.fillStyle = '#4ade80';
+          ctx.beginPath();
+          ctx.arc(-13, -20, 4.5, 0, Math.PI * 2);
+          ctx.fill();
+          // Crowned Skull
+          ctx.fillStyle = bone;
+          ctx.beginPath();
+          ctx.arc(0, -12, 8.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#c084fc';
+          ctx.fillRect(-8, -22, 16, 4);
+          ctx.fillStyle = '#4ade80';
+          ctx.fillRect(-4, -13, 3, 3);
+          ctx.fillRect(1.5, -13, 3, 3);
+        } else if (e.type === 'pirate_captain') {
+          // BOSS Skeleton Pirate Captain
+          ctx.fillStyle = hitWhite ? '#fff' : '#991b1b';
+          ctx.fillRect(-14, -4, 28, 24);
+          ctx.fillStyle = '#facc15';
+          ctx.fillRect(-4, -4, 8, 24); // gold coat trim
+          // Cutlass
+          ctx.strokeStyle = '#e2e8f0';
+          ctx.lineWidth = 3.5;
+          ctx.beginPath();
+          ctx.moveTo(-16, 4);
+          ctx.quadraticCurveTo(-28, -8, -22, -20);
+          ctx.stroke();
+          // Skull
+          ctx.fillStyle = bone;
+          ctx.beginPath();
+          ctx.arc(0, -13, 10.5, 0, Math.PI * 2);
+          ctx.fill();
+          // Pirate Hat
+          ctx.fillStyle = '#111827';
+          ctx.beginPath();
+          ctx.moveTo(-19, -18);
+          ctx.quadraticCurveTo(0, -34, 19, -18);
+          ctx.closePath();
+          ctx.fill();
+          ctx.fillStyle = '#facc15';
+          ctx.beginPath();
+          ctx.arc(0, -23, 3, 0, Math.PI * 2);
+          ctx.fill();
+          // Eyepatch + red eye
+          ctx.fillStyle = '#000';
+          ctx.fillRect(-6, -15, 5, 4);
+          ctx.fillStyle = '#ff2a55';
+          ctx.fillRect(2, -15, 4, 4);
+        }
+
+        // HP Bar above enemy
+        const bw = e.isBoss ? 44 : 28;
+        const bh = 4.5;
+        const hpRatio = Math.max(0, e.hp / e.maxHp);
+        ctx.fillStyle = 'rgba(0,0,0,0.75)';
+        ctx.fillRect(-bw / 2, -32, bw, bh);
+        ctx.fillStyle = e.isBoss ? '#f59e0b' : (hpRatio > 0.45 ? '#ef4444' : '#fb7185');
+        ctx.fillRect(-bw / 2, -32, bw * hpRatio, bh);
+
+        ctx.restore();
+      }
+
+      _drawProjectiles(ctx, worldX, laneY) {
+        for (const p of this.projectiles) {
+          const px = worldX(p.x);
+          const py = laneY(p.lane);
+          ctx.save();
+          if (p.type === 'ice_lance') {
+            ctx.fillStyle = '#5ce1ff';
+            ctx.shadowColor = '#5ce1ff';
+            ctx.shadowBlur = 12;
+            ctx.beginPath();
+            ctx.moveTo(px + 22, py);
+            ctx.lineTo(px - 14, py - 7);
+            ctx.lineTo(px - 6, py);
+            ctx.lineTo(px - 14, py + 7);
+            ctx.closePath();
+            ctx.fill();
+          } else if (p.type === 'fireball') {
+            const g = ctx.createRadialGradient(px, py, 2, px, py, 16);
+            g.addColorStop(0, '#fef08a');
+            g.addColorStop(0.5, '#ff6b35');
+            g.addColorStop(1, 'rgba(255, 60, 0, 0)');
+            ctx.fillStyle = g;
+            ctx.beginPath();
+            ctx.arc(px, py, 16, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+      }
+
+      _drawEnemyArrows(ctx, worldX, laneY) {
+        for (const a of this.enemyArrows) {
+          const x = worldX(a.x);
+          const y = laneY(a.lane);
+          ctx.save();
+          ctx.strokeStyle = a.color;
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.moveTo(x - 10, y);
+          ctx.lineTo(x + 8, y);
+          ctx.stroke();
+          ctx.fillStyle = a.color;
+          ctx.beginPath();
+          ctx.moveTo(x - 13, y);
+          ctx.lineTo(x - 7, y - 3.5);
+          ctx.lineTo(x - 7, y + 3.5);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+
+      _drawShieldDome(ctx, L) {
+        const pulse = 0.75 + Math.sin(this.elapsed * 12) * 0.2;
+        ctx.save();
+        ctx.strokeStyle = `rgba(78, 242, 161, ${pulse.toFixed(2)})`;
+        ctx.fillStyle = 'rgba(78, 242, 161, 0.14)';
+        ctx.lineWidth = 4;
+        ctx.shadowColor = '#4ef2a1';
+        ctx.shadowBlur = 18;
+        ctx.beginPath();
+        ctx.ellipse(L.fieldStartX, L.skyH + L.fieldH * 0.5, 28, L.fieldH * 0.52, 0, -Math.PI / 2, Math.PI / 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#4ef2a1';
+        ctx.font = '800 12px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(`🛡️ ${this.shieldTimer.toFixed(1)}s`, L.fieldStartX + 18, L.skyH + 18);
+        ctx.restore();
+      }
+
+      _drawEffects(ctx, L, worldX, laneY) {
+        for (const ef of this.effects) {
+          const p = 1 - ef.life / ef.maxLife;
+          ctx.save();
+
+          if (ef.type === 'lightning_bolt') {
+            const tx = worldX(ef.x);
+            const ty = laneY(ef.lane);
+            ctx.globalAlpha = Math.max(0, 1 - p);
+
+            // Flash glow on ground
+            const g = ctx.createRadialGradient(tx, ty, 4, tx, ty, 52);
+            g.addColorStop(0, 'rgba(255, 248, 160, 0.85)');
+            g.addColorStop(1, 'rgba(255, 224, 71, 0)');
+            ctx.fillStyle = g;
+            ctx.beginPath();
+            ctx.arc(tx, ty, 52, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Zigzag bolt
+            const drawBolt = (width, color, jitter) => {
+              ctx.strokeStyle = color;
+              ctx.lineWidth = width;
+              ctx.beginPath();
+              ctx.moveTo(tx, 0);
+              const steps = 8;
+              for (let s = 1; s < steps; s++) {
+                const bx = tx + Math.sin(ef.seed + s * 3.7) * jitter;
+                const by = (ty / steps) * s;
+                ctx.lineTo(bx, by);
+              }
+              ctx.lineTo(tx, ty);
+              ctx.stroke();
+            };
+            drawBolt(8, 'rgba(255, 224, 71, 0.55)', 22);
+            drawBolt(3, '#ffffff', 14);
+          } else if (ef.type === 'frost_wave') {
+            const y = laneY(ef.lane);
+            ctx.globalAlpha = (1 - p) * 0.5;
+            ctx.fillStyle = '#5ce1ff';
+            ctx.fillRect(L.fieldStartX, y - L.laneH * 0.22, L.fieldW * p * 1.1, L.laneH * 0.44);
+          } else if (ef.type === 'fire_explosion') {
+            const cx = worldX(ef.x);
+            const cy = laneY(ef.lane);
+            const maxR = ef.radius * L.fieldW;
+            const r = maxR * (0.25 + p * 0.85);
+            ctx.globalAlpha = Math.max(0, 1 - p);
+            const g = ctx.createRadialGradient(cx, cy, r * 0.1, cx, cy, r);
+            g.addColorStop(0, '#fff7ad');
+            g.addColorStop(0.45, '#ff6b35');
+            g.addColorStop(1, 'rgba(220, 38, 38, 0)');
+            ctx.fillStyle = g;
+            ctx.beginPath();
+            ctx.arc(cx, cy, r, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.strokeStyle = '#fde047';
+            ctx.lineWidth = 3 * (1 - p);
+            ctx.beginPath();
+            ctx.arc(cx, cy, r * 0.92, 0, Math.PI * 2);
+            ctx.stroke();
+          } else if (ef.type === 'shield_pulse') {
+            ctx.globalAlpha = Math.max(0, 1 - p);
+            ctx.strokeStyle = '#4ef2a1';
+            ctx.lineWidth = 5 * (1 - p);
+            ctx.beginPath();
+            ctx.ellipse(L.fieldStartX, L.skyH + L.fieldH * 0.5, 20 + p * L.fieldW * 0.35, L.fieldH * 0.55, 0, -Math.PI / 2, Math.PI / 2);
+            ctx.stroke();
+          } else if (ef.type === 'heal_pulse') {
+            const cx = worldX(ef.x);
+            const cy = laneY(ef.lane);
+            ctx.globalAlpha = Math.max(0, 1 - p);
+            ctx.strokeStyle = '#4ade80';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.arc(cx, cy, 14 + p * 64, 0, Math.PI * 2);
+            ctx.stroke();
+          } else if (ef.type === 'meteor_storm') {
+            // Sky darken + falling meteors + impact blasts
+            ctx.fillStyle = `rgba(30, 8, 52, ${(Math.sin(p * Math.PI) * 0.45).toFixed(2)})`;
+            ctx.fillRect(0, 0, L.w, L.h);
+
+            for (const m of ef.meteors) {
+              const mp = Math.max(0, Math.min(1, (p - m.delay) / 0.55));
+              if (mp <= 0) continue;
+              const tx = worldX(m.targetX);
+              const ty = laneY(m.lane);
+              if (mp < 0.65) {
+                const fp = mp / 0.65;
+                const mx = tx + (1 - fp) * 180;
+                const my = ty - (1 - fp) * 260;
+                // Flame tail
+                ctx.strokeStyle = 'rgba(217, 102, 255, 0.75)';
+                ctx.lineWidth = 14;
+                ctx.beginPath();
+                ctx.moveTo(mx + 42, my - 60);
+                ctx.lineTo(mx, my);
+                ctx.stroke();
+                // Rock core
+                ctx.fillStyle = '#fde047';
+                ctx.beginPath();
+                ctx.arc(mx, my, 15, 0, Math.PI * 2);
+                ctx.fill();
+              } else {
+                const bp = (mp - 0.65) / 0.35;
+                ctx.globalAlpha = Math.max(0, 1 - bp);
+                const g = ctx.createRadialGradient(tx, ty, 5, tx, ty, 30 + bp * 75);
+                g.addColorStop(0, '#ffffff');
+                g.addColorStop(0.4, '#e879f9');
+                g.addColorStop(1, 'rgba(255, 90, 20, 0)');
+                ctx.fillStyle = g;
+                ctx.beginPath();
+                ctx.arc(tx, ty, 30 + bp * 75, 0, Math.PI * 2);
+                ctx.fill();
+              }
+            }
+          }
+
+          ctx.restore();
+        }
+      }
+
+      _roundRect(ctx, x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.lineTo(x + w - r, y);
+        ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+        ctx.lineTo(x + w, y + h - r);
+        ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+        ctx.lineTo(x + r, y + h);
+        ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+        ctx.lineTo(x, y + r);
+        ctx.quadraticCurveTo(x, y, x + r, y);
+        ctx.closePath();
+      }
+    }
+
+    /* =====================================================================
+     * 6. APPLICATION CONTROLLER & UI WIRING
+     * ===================================================================== */
+    const $ = (id) => document.getElementById(id);
+
+    const els = {
+      menuScreen: $('menuScreen'),
+      calibrationScreen: $('calibrationScreen'),
+      gameScreen: $('gameScreen'),
+      menuModeBtns: document.querySelectorAll('#menuModeSelector .mode-btn'),
+      hudModeBtns: document.querySelectorAll('#hudModeToggle .hud-mode-btn'),
+      btnOpenCalibration: $('btnOpenCalibration'),
+      btnQuickStart: $('btnQuickStart'),
+      // Calibration
+      calVideo: $('calVideo'),
+      calFxCanvas: $('calFxCanvas'),
+      calVisionStatus: $('calVisionStatus'),
+      calGestureText: $('calGestureText'),
+      calAngleText: $('calAngleText'),
+      calTiltLabel: $('calTiltLabel'),
+      btnToggleAxis: $('btnToggleAxis'),
+      btnResetNeutral: $('btnResetNeutral'),
+      calLanePills: document.querySelectorAll('[data-cal-lane]'),
+      calCards: document.querySelectorAll('.cal-card'),
+      calProgressText: $('calProgressText'),
+      btnCalBack: $('btnCalBack'),
+      btnCalStartGame: $('btnCalStartGame'),
+      // Game
+      gameCanvas: $('gameCanvas'),
+      gameVideo: $('gameVideo'),
+      camPip: $('camPip'),
+      pipHoldFill: $('pipHoldFill'),
+      pipGestureLabel: $('pipGestureLabel'),
+      pipAngleLabel: $('pipAngleLabel'),
+      bottomControls: $('bottomControls'),
+      hpBarFill: $('hpBarFill'),
+      hpText: $('hpText'),
+      manaStatBox: $('manaStatBox'),
+      manaBarFill: $('manaBarFill'),
+      manaText: $('manaText'),
+      waveText: $('waveText'),
+      scoreText: $('scoreText'),
+      bossBarWrap: $('bossBarWrap'),
+      bossBarFill: $('bossBarFill'),
+      bossHpText: $('bossHpText'),
+      toastBanner: $('toastBanner'),
+      btnSoundToggle: $('btnSoundToggle'),
+      btnPauseToggle: $('btnPauseToggle'),
+      btnLaneUp: $('btnLaneUp'),
+      btnLaneDown: $('btnLaneDown'),
+      spellBtns: document.querySelectorAll('.spell-btn'),
+      btnSpellMeteor: $('btnSpellMeteor'),
+      // Modal
+      modalOverlay: $('modalOverlay'),
+      modalTitle: $('modalTitle'),
+      modalDesc: $('modalDesc'),
+      mStatWave: $('mStatWave'),
+      mStatKills: $('mStatKills'),
+      mStatScore: $('mStatScore'),
+      modalBtns: $('modalBtns')
+    };
+
+    const sound = new SoundEngine();
+    const vision = new VisionEngine();
+    const calFx = new CalibrationFX(els.calFxCanvas);
+
+    let currentScreen = 'menu'; // 'menu' | 'calibration' | 'game'
+    let controlMode = 'hybrid'; // 'hybrid' | 'motion' | 'button'
+    const verifiedGestures = new Set();
+    const calLastTriggerAt = {};
+    let toastTimeout = null;
+
+    function showToast(msg, duration = 2000) {
+      els.toastBanner.textContent = msg;
+      els.toastBanner.classList.add('show');
+      if (toastTimeout) clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => els.toastBanner.classList.remove('show'), duration);
+    }
+
+    const game = new DefenseGame(els.gameCanvas, sound, {
+      showToast,
+      updateHud(data) {
+        const hpPct = Math.max(0, Math.min(100, (data.hp / data.maxHp) * 100));
+        els.hpBarFill.style.width = `${hpPct}%`;
+        els.hpText.textContent = Math.ceil(data.hp);
+
+        const manaPct = Math.floor(data.mana);
+        els.manaBarFill.style.width = `${manaPct}%`;
+        els.manaText.textContent = `${manaPct}%`;
+
+        const ultReady = manaPct >= 100;
+        els.manaStatBox.classList.toggle('mana-ready', ultReady);
+        els.btnSpellMeteor.classList.toggle('ready-ult', ultReady);
+        els.btnSpellMeteor.classList.toggle('disabled-ult', !ultReady);
+
+        els.waveText.textContent = `WAVE ${data.wave}/${data.totalWaves}`;
+        els.scoreText.textContent = data.score.toLocaleString();
+
+        // Cooldown overlays
+        for (const [spellId, cd] of Object.entries(data.cooldowns)) {
+          const ov = document.querySelector(`[data-cd="${spellId}"]`);
+          if (!ov) continue;
+          if (cd > 0.05) {
+            ov.classList.remove('hidden');
+            ov.textContent = `${cd.toFixed(1)}s`;
+          } else {
+            ov.classList.add('hidden');
+          }
+        }
+
+        // Boss bar
+        if (data.boss) {
+          els.bossBarWrap.classList.remove('hidden');
+          els.bossBarFill.style.width = `${(data.boss.hp / data.boss.maxHp) * 100}%`;
+          els.bossHpText.textContent = `${data.boss.hp} / ${data.boss.maxHp}`;
+        } else {
+          els.bossBarWrap.classList.add('hidden');
+        }
+      },
+      onGameOver(stats) {
+        openModal(
+          '💀 성채 함락',
+          '해골 군단의 공세를 막아내지 못했습니다. 상성 마법과 보호막으로 다시 도전하세요!',
+          stats,
+          [
+            { text: '🔄 다시 도전', primary: true, action: () => { closeModal(); game.reset(); } },
+            { text: '🎯 모션 테스트', primary: false, action: () => { closeModal(); enterCalibration(); } },
+            { text: '🏠 메인 메뉴', primary: false, action: () => { closeModal(); enterMenu(); } }
+          ]
+        );
+      },
+      onVictory(stats) {
+        openModal(
+          '🏆 해골 해적 선장 격파!',
+          '축하합니다! 5웨이브 보스를 물리치고 성채를 지켜냈습니다.',
+          stats,
+          [
+            { text: '🔥 무한 모드 계속 도전 (6WAVE+)', primary: true, action: () => { closeModal(); game.continueEndless(); } },
+            { text: '🔄 처음부터 다시하기', primary: false, action: () => { closeModal(); game.reset(); } },
+            { text: '🏠 메인 메뉴', primary: false, action: () => { closeModal(); enterMenu(); } }
+          ]
+        );
+      }
+    });
+
+    function openModal(title, desc, stats, buttons) {
+      els.modalTitle.textContent = title;
+      els.modalDesc.textContent = desc;
+      els.mStatWave.textContent = stats.wave;
+      els.mStatKills.textContent = stats.kills;
+      els.mStatScore.textContent = stats.score.toLocaleString();
+      els.modalBtns.innerHTML = '';
+      for (const b of buttons) {
+        const btn = document.createElement('button');
+        btn.className = b.primary ? 'btn-primary' : 'btn-secondary';
+        btn.textContent = b.text;
+        btn.addEventListener('click', b.action);
+        els.modalBtns.appendChild(btn);
+      }
+      els.modalOverlay.classList.remove('hidden');
+    }
+
+    function closeModal() {
+      els.modalOverlay.classList.add('hidden');
+    }
+
+    function setScreen(name) {
+      currentScreen = name;
+      els.menuScreen.classList.toggle('hidden', name !== 'menu');
+      els.calibrationScreen.classList.toggle('hidden', name !== 'calibration');
+      els.gameScreen.classList.toggle('hidden', name !== 'game');
+    }
+
+    async function applyControlMode(mode, inGame = false) {
+      controlMode = mode;
+
+      // Update menu & HUD mode buttons
+      els.menuModeBtns.forEach(b => b.classList.toggle('active', b.dataset.mode === mode));
+      els.hudModeBtns.forEach(b => b.classList.toggle('active', b.dataset.mode === mode));
+
+      // Toggle bottom touch controls visibility
+      els.bottomControls.classList.toggle('hidden', mode === 'motion');
+
+      if (!inGame) return;
+
+      if (mode === 'button') {
+        vision.stopAll();
+        els.camPip.classList.add('hidden');
+        showToast('🎮 버튼 전용 모드 (카메라 OFF)');
+      } else {
+        els.camPip.classList.remove('hidden');
+        showToast(mode === 'hybrid' ? '🤝 하이브리드 모드 활성화' : '🖐️ 모션 전용 모드 활성화');
+        const ok = await vision.start(els.gameVideo);
+        if (!ok) {
+          showToast('카메라를 사용할 수 없어 버튼 전용 모드로 전환합니다.', 2800);
+          await applyControlMode('button', true);
+        }
+      }
+    }
+
+    /* -------------------- VISION CALLBACKS -------------------- */
+    vision.onStatus = (msg) => {
+      els.calVisionStatus.textContent = msg;
+    };
+
+    vision.onFrame = (info) => {
+      if (currentScreen === 'calibration') {
+        calFx.handLandmarks = info.handLandmarks;
+        const pct = Math.round(info.confidence * 100);
+        const kr = GESTURE_KR[info.gesture] || '대기 중';
+        els.calGestureText.textContent = info.gesture !== 'None' ? `${kr} (${pct}%)` : `대기 중 (0%)`;
+        els.calAngleText.textContent = `${info.angle.toFixed(1)}°`;
+
+        els.calLanePills.forEach(pill => {
+          pill.classList.toggle('active', Number(pill.dataset.calLane) === info.lane);
+        });
+
+        els.calCards.forEach(card => {
+          const isMatch = card.dataset.gesture === info.gesture;
+          card.classList.toggle('detecting', isMatch && !card.classList.contains('verified'));
+        });
+      } else if (currentScreen === 'game' && controlMode !== 'button') {
+        // Update head-tilt aiming lane
+        if (info.faceDetected) {
+          game.setLane(info.lane);
+        }
+        // Update PIP mini HUD
+        const holdPct = Math.min(100, (info.holdFrames / vision.requiredFrames) * 100);
+        els.pipHoldFill.style.width = `${holdPct}%`;
+        const spellId = GESTURE_TO_SPELL[info.gesture];
+        els.pipGestureLabel.textContent = spellId ? `${SPELLS[spellId].icon} ${SPELLS[spellId].name}` : '대기';
+        els.pipAngleLabel.textContent = `${Math.round(info.angle)}°`;
+      }
+    };
+
+    vision.onConfirmedGesture = (gestureName) => {
+      const spellId = GESTURE_TO_SPELL[gestureName];
+      if (!spellId) return;
+
+      if (currentScreen === 'calibration') {
+        const now = performance.now();
+        if (now - (calLastTriggerAt[gestureName] || 0) < 1300) return;
+        calLastTriggerAt[gestureName] = now;
+
+        verifiedGestures.add(gestureName);
+        const card = document.querySelector(`.cal-card[data-gesture="${gestureName}"]`);
+        if (card) {
+          card.classList.add('verified');
+          const badge = card.querySelector('.cal-card-badge');
+          if (badge) badge.textContent = '✓ 인식됨';
+        }
+        els.calProgressText.textContent = `확인 완료: ${verifiedGestures.size} / 5`;
+
+        calFx.triggerSpellPreview(spellId);
+        if (spellId === 'lightning') sound.playLightning();
+        else if (spellId === 'ice') sound.playIce();
+        else if (spellId === 'fire') sound.playExplosion(false);
+        else if (spellId === 'shield') sound.playShield();
+        else if (spellId === 'meteor') sound.playMeteor();
+      } else if (currentScreen === 'game' && controlMode !== 'button') {
+        game.requestCast(spellId, true);
+      }
+    };
+
+    /* -------------------- NAVIGATION -------------------- */
+    function enterMenu() {
+      game.stop();
+      calFx.stop();
+      vision.stopAll();
+      setScreen('menu');
+    }
+
+    async function enterCalibration() {
+      sound.init();
+      game.stop();
+      setScreen('calibration');
+      calFx.start();
+      const ok = await vision.start(els.calVideo);
+      if (!ok) {
+        els.calVisionStatus.textContent = '카메라 연결 실패 (권한 확인 필요)';
+      }
+    }
+
+    async function enterGame() {
+      sound.init();
+      calFx.stop();
+      setScreen('game');
+      game.reset();
+      game.start();
+      await applyControlMode(controlMode, true);
+    }
+
+    /* -------------------- EVENT LISTENERS -------------------- */
+    els.menuModeBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        sound.init();
+        applyControlMode(btn.dataset.mode, false);
+      });
+    });
+
+    els.hudModeBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        sound.init();
+        applyControlMode(btn.dataset.mode, true);
+      });
+    });
+
+    els.btnOpenCalibration.addEventListener('click', () => enterCalibration());
+    els.btnQuickStart.addEventListener('click', () => enterGame());
+    els.btnCalBack.addEventListener('click', () => enterMenu());
+    els.btnCalStartGame.addEventListener('click', () => {
+      if (controlMode === 'button') controlMode = 'hybrid';
+      enterGame();
+    });
+
+    els.btnToggleAxis.addEventListener('click', () => {
+      const axis = vision.toggleAxisMode();
+      if (axis === 'roll') {
+        els.btnToggleAxis.textContent = '축: 좌/우 기울기';
+        els.calTiltLabel.textContent = '고개 좌/우 기울기로 조준 라인 테스트';
+      } else {
+        els.btnToggleAxis.textContent = '축: 상/하 고개';
+        els.calTiltLabel.textContent = '고개 위/아래 움직임으로 조준 라인 테스트';
+      }
+    });
+
+    els.btnResetNeutral.addEventListener('click', () => {
+      vision.resetNeutral();
+      sound.playVerifySuccess();
+    });
+
+    // Touch/click on battlefield canvas switches target lane
+    els.gameCanvas.addEventListener('pointerdown', (ev) => {
+      if (currentScreen !== 'game' || game.paused) return;
+      sound.init();
+      const lane = game.laneFromCanvasY(ev.clientY);
+      game.setLane(lane);
+    });
+
+    els.btnLaneUp.addEventListener('click', () => {
+      sound.init();
+      game.shiftLane(-1);
+    });
+
+    els.btnLaneDown.addEventListener('click', () => {
+      sound.init();
+      game.shiftLane(1);
+    });
+
+    els.spellBtns.forEach(btn => {
+      btn.addEventListener('pointerdown', (ev) => {
+        ev.preventDefault();
+        sound.init();
+        game.requestCast(btn.dataset.spell, false);
+      });
+    });
+
+    els.btnSoundToggle.addEventListener('click', () => {
+      sound.init();
+      const muted = sound.toggleMute();
+      els.btnSoundToggle.textContent = muted ? '🔇' : '🔊';
+    });
+
+    els.btnPauseToggle.addEventListener('click', () => {
+      if (currentScreen !== 'game') return;
+      if (!els.modalOverlay.classList.contains('hidden')) return;
+      togglePauseModal();
+    });
+
+    function togglePauseModal() {
+      if (game.paused) {
+        closeModal();
+        game.setPaused(false);
+      } else {
+        game.setPaused(true);
+        openModal(
+          '⏸️ 일시정지',
+          '전투가 일시정지되었습니다.',
+          { wave: game.waveIndex + 1, kills: game.kills, score: game.score },
+          [
+            { text: '▶️ 계속하기', primary: true, action: () => { closeModal(); game.setPaused(false); } },
+            { text: '🎯 모션 테스트', primary: false, action: () => { closeModal(); enterCalibration(); } },
+            { text: '🔄 처음부터 다시', primary: false, action: () => { closeModal(); game.reset(); } },
+            { text: '🏠 메인 메뉴', primary: false, action: () => { closeModal(); enterMenu(); } }
+          ]
+        );
+      }
+    }
+
+    // PC Keyboard Shortcuts (1~5 spells, W/S or ArrowUp/Down lanes, Space/P pause)
+    window.addEventListener('keydown', (ev) => {
+      if (currentScreen !== 'game') return;
+      if (ev.repeat) return;
+
+      const key = ev.key.toLowerCase();
+      if (key === ' ' || key === 'p' || key === 'escape') {
+        ev.preventDefault();
+        if (game.hp > 0) togglePauseModal();
+        return;
+      }
+      if (game.paused) return;
+
+      sound.init();
+      if (key === 'w' || ev.key === 'ArrowUp') {
+        ev.preventDefault();
+        game.shiftLane(-1);
+      } else if (key === 's' || ev.key === 'ArrowDown') {
+        ev.preventDefault();
+        game.shiftLane(1);
+      } else if (key === '1') {
+        game.requestCast('lightning', false);
+      } else if (key === '2') {
+        game.requestCast('ice', false);
+      } else if (key === '3') {
+        game.requestCast('fire', false);
+      } else if (key === '4') {
+        game.requestCast('shield', false);
+      } else if (key === '5') {
+        game.requestCast('meteor', false);
+      }
+    });
+
+    // Clean up camera when tab hidden/unloaded
+    window.addEventListener('beforeunload', () => {
+      vision.stopAll();
+    });
+  </script>
+</body>
+</html>
